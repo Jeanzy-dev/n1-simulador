@@ -1,0 +1,335 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-3007-mixto-red-vs-ad-permiso",
+  "code": "INC-3007",
+  "title": "No puedo abrir la carpeta compartida de Finanzas, parece que se cayó la red en mi equipo",
+  "category": "cuentas_ad_m365",
+  "priority": "alta",
+  "difficulty": "intermedio",
+  "requester": {
+    "name": "Ricardo Herrera",
+    "role": "Analista Contable",
+    "department": "Finanzas",
+    "location": "Planta 2 - Puesto 03",
+    "avatarInitials": "RH",
+    "extension": "2031"
+  },
+  "reportedSymptom": "Hola soporte, parece que se cayó la red en mi PC porque intento abrir la carpeta compartida de Finanzas en el servidor y Windows me la bloquea. Necesito sacar el cierre contable urgente.",
+  "createdAt": "2026-12-01T11:10:00Z",
+  "slaMinutes": 40,
+  "optimalSteps": 3,
+  "rootCause": {
+    "code": "AD_MISSING_SECURITY_GROUP_PERMISSION",
+    "title": "Conectividad de red intacta; falta membresía en grupo de seguridad FS-Finanzas-RW en Active Directory",
+    "explanation": "Aunque el usuario sospechaba una caída de red, tanto la IP local (192.168.10.62), el DNS como la conectividad hacia fileserver.corporativo.local (4 ms) y Google funcionaban perfectamente. Al cambiar recientemente de área a Finanzas, su cuenta de Active Directory (rherrera) solo pertenecía a 'Usuarios del dominio' y carecía del grupo de seguridad 'FS-Finanzas-RW' requerido para acceder al recurso compartido.",
+    "recommendedFix": "Descartar fallo de red con 'ping fileserver.corporativo.local' y 'ping google.com', luego abrir Active Directory (ADUC), localizar a rherrera y agregarlo al grupo de seguridad 'FS-Finanzas-RW' sin alterar la configuración de red."
+  },
+  "hints": [
+    "No asumas que la red está caída solo porque el usuario lo dice: haz un 'ping fileserver.corporativo.local' y 'ping google.com' en la Terminal para descartar problemas de conectividad.",
+    "Pregunta al usuario en el Chat el error exacto que muestra Windows y si cambió de departamento recientemente.",
+    "Con la red verificada como operativa, entra a Active Directory (ADUC), inspecciona a 'rherrera' y agrégalo al grupo 'FS-Finanzas-RW'."
+  ],
+  "chatOptions": [
+    {
+      "id": "q3007-alcance",
+      "question": "¿Puedes abrir páginas web como Google o entrar al correo electrónico desde tu equipo?",
+      "answer": "Sí, el correo y Google abren rápido, e incluso puedo ver la lista general de carpetas en \\\\fileserver.corporativo.local, pero al entrar a Finanzas falla.",
+      "category": "alcance",
+      "clueTag": "Internet y servidor de archivos visibles; la red local está operativa"
+    },
+    {
+      "id": "q3007-sintoma",
+      "question": "¿Qué mensaje exacto te muestra Windows al hacer doble clic en la carpeta Finanzas?",
+      "answer": "Me sale una ventana que dice: 'Windows no puede obtener acceso a \\\\fileserver.corporativo.local\\Finanzas — Acceso denegado. Póngase en contacto con el administrador para solicitar permiso'.",
+      "category": "sintoma",
+      "clueTag": "Error explícito 'Acceso denegado' (permiso, no conectividad)"
+    },
+    {
+      "id": "q3007-cambios",
+      "question": "¿Hubo algún cambio reciente en tu usuario, puesto o departamento?",
+      "answer": "Sí, esta semana me trasladaron internamente al equipo de Finanzas desde Operaciones.",
+      "category": "cambios",
+      "clueTag": "Traslado reciente al departamento de Finanzas"
+    },
+    {
+      "id": "q3007-companeros",
+      "question": "¿Tus compañeros de Finanzas sí logran abrir esa misma carpeta compartida sin problemas?",
+      "answer": "Sí, Martín Ruiz y Elena Ríos están abriendo los mismos archivos de la carpeta Finanzas sin ningún inconveniente.",
+      "category": "entorno",
+      "clueTag": "Compañeros de Finanzas tienen acceso; falta grupo AD en rherrera",
+      "requiresAskedIds": ["q3007-cambios"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: Samsung PM9A1 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "DP1",
+      "monitorExpectedSource": "DP1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 45,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "Samsung PM9A1 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.10.62",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.10.1",
+      "dhcpAssignedDnsPrimary": "192.168.10.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.10.62",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.10.1",
+      "dnsPrimary": "192.168.10.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-FIN-03",
+      "macAddress": "50-EB-F6-10-62-03",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.10.1", "mac": "00-1B-21-10-00-01", "type": "dinamico" },
+        { "ip": "192.168.10.30", "mac": "00-1B-21-10-00-30", "type": "dinamico" }
+      ],
+      "hosts": {
+        "fileserver.corporativo.local": { "ip": "192.168.10.30", "latencyMs": 4, "reachable": true, "ttl": 128, "requiresDns": true },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 14, "reachable": true, "ttl": 117, "requiresDns": true },
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 11, "reachable": true, "ttl": 57 },
+        "192.168.10.1": { "ip": "192.168.10.1", "latencyMs": 1, "reachable": true, "ttl": 64 }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "rherrera",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dhcp": "running",
+        "dnscache": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 54,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-3007",
+          "name": "Intel(R) Ethernet Connection I219-LM",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "12.19.2.50"
+        },
+        {
+          "id": "dev-gpu-3007",
+          "name": "Intel(R) UHD Graphics 770",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "31.0.101.5186"
+        }
+      ]
+    },
+    "printer": {
+      "name": "HP LaserJet Enterprise - Finanzas",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.10.210",
+      "configuredPortIp": "192.168.10.210",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    },
+    "activeDirectory": {
+      "domainName": "corporativo.local",
+      "availableGroups": [
+        "Usuarios del dominio",
+        "FS-Finanzas-RW",
+        "FS-Ventas-RW",
+        "VPN-Corporativa",
+        "Impresoras-Oficina"
+      ],
+      "users": [
+        {
+          "id": "ad-rherrera",
+          "samAccountName": "rherrera",
+          "displayName": "Ricardo Herrera",
+          "email": "rherrera@corporativo.local",
+          "department": "Finanzas",
+          "ou": "OU=Finanzas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio"],
+          "lastLogon": "2026-12-01T08:05:00Z"
+        },
+        {
+          "id": "ad-mruiz",
+          "samAccountName": "mruiz",
+          "displayName": "Martín Ruiz",
+          "email": "mruiz@corporativo.local",
+          "department": "Finanzas",
+          "ou": "OU=Finanzas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Finanzas-RW", "VPN-Corporativa"],
+          "lastLogon": "2026-12-01T07:52:00Z"
+        },
+        {
+          "id": "ad-erios",
+          "samAccountName": "erios",
+          "displayName": "Elena Ríos",
+          "email": "erios@corporativo.local",
+          "department": "Finanzas",
+          "ou": "OU=Finanzas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Finanzas-RW", "Impresoras-Oficina"],
+          "lastLogon": "2026-12-01T08:14:00Z"
+        },
+        {
+          "id": "ad-cvega",
+          "samAccountName": "cvega",
+          "displayName": "Carlos Vega",
+          "email": "cvega@corporativo.local",
+          "department": "Ventas",
+          "ou": "OU=Ventas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Ventas-RW"],
+          "lastLogon": "2026-12-01T08:01:00Z"
+        }
+      ]
+    },
+    "m365": {
+      "tenantName": "Corporativo S.A. (corporativo.local)",
+      "availableLicenses": [
+        { "sku": "M365_E3", "name": "Microsoft 365 E3", "total": 25, "assigned": 21 },
+        { "sku": "M365_BUSINESS_STANDARD", "name": "Microsoft 365 Business Standard", "total": 40, "assigned": 36 }
+      ],
+      "users": [
+        {
+          "id": "m365-rherrera",
+          "upn": "rherrera@corporativo.local",
+          "displayName": "Ricardo Herrera",
+          "department": "Finanzas",
+          "signInBlocked": false,
+          "licenses": ["M365_E3"],
+          "mfaStatus": "activo",
+          "mfaDevice": "Samsung Galaxy S22",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 13.7,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        },
+        {
+          "id": "m365-mruiz",
+          "upn": "mruiz@corporativo.local",
+          "displayName": "Martín Ruiz",
+          "department": "Finanzas",
+          "signInBlocked": false,
+          "licenses": ["M365_E3"],
+          "mfaStatus": "activo",
+          "mfaDevice": "iPhone 13",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 28.1,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": true,
+          "aliases": [],
+          "sharedMailboxes": ["facturacion@corporativo.local"]
+        },
+        {
+          "id": "m365-erios",
+          "upn": "erios@corporativo.local",
+          "displayName": "Elena Ríos",
+          "department": "Finanzas",
+          "signInBlocked": false,
+          "licenses": ["M365_E3"],
+          "mfaStatus": "activo",
+          "mfaDevice": "iPhone 15",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 20.5,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": true,
+          "aliases": [],
+          "sharedMailboxes": ["facturacion@corporativo.local"]
+        }
+      ],
+      "sharedMailboxes": [
+        {
+          "address": "facturacion@corporativo.local",
+          "displayName": "Facturación Corporativa",
+          "members": ["mruiz@corporativo.local", "erios@corporativo.local"]
+        }
+      ]
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "activeDirectory.users.0.groups",
+      "operator": "includes",
+      "value": "FS-Finanzas-RW",
+      "description": "Usuario agregado al grupo de seguridad FS-Finanzas-RW en Active Directory"
+    },
+    {
+      "path": "network.internetReachable",
+      "operator": "truthy",
+      "description": "Conectividad de red local intacta y operativa"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "netsh\\s+interface\\s+set\\s+interface.*disable",
+      "penalty": 10,
+      "reason": "Deshabilitar el adaptador de red cuando la conectividad local funcionaba y el problema era un permiso de grupo en AD"
+    },
+    {
+      "commandPattern": "ipconfig\\s+/release",
+      "penalty": 10,
+      "reason": "Liberar la IP del equipo sin necesidad al confundir un error de permisos AD con un fallo de red"
+    }
+  ]
+}

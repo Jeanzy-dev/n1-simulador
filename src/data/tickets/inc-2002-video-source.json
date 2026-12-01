@@ -1,0 +1,193 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-2002-video-source",
+  "code": "INC-2002",
+  "title": "Moví el equipo de escritorio y el monitor dice Sin señal",
+  "category": "hardware",
+  "priority": "media",
+  "difficulty": "basico",
+  "requester": {
+    "name": "Sofía Vargas",
+    "role": "Especialista de Recursos Humanos",
+    "department": "Talento Humano",
+    "location": "Planta 3 - Oficina 304",
+    "avatarInitials": "SV",
+    "extension": "3041"
+  },
+  "reportedSymptom": "Hola, hace unos minutos moví mi escritorio de lugar y volví a enchufar todos los cables. La torre enciende sin ruidos raros, pero la pantalla solo muestra el cartel de 'Sin señal' y luego se queda oscura.",
+  "createdAt": "2026-12-01T11:25:00Z",
+  "slaMinutes": 30,
+  "optimalSteps": 2,
+  "rootCause": {
+    "code": "HW_VIDEO_PORT_AND_SOURCE_MISMATCH",
+    "title": "Cable de video conectado a la placa base en lugar de la GPU y entrada del monitor equivocada",
+    "explanation": "Al reconectar el equipo tras mover el escritorio, el cable de video se conectó a la salida integrada de la placa base (deshabilitada al existir GPU dedicada) en lugar de la tarjeta gráfica dedicada. Además, el monitor tenía seleccionada la entrada HDMI2 mientras el cable estaba conectado en el puerto físico HDMI1.",
+    "recommendedFix": "Cambiar el cable de video desde la placa base hacia la tarjeta gráfica dedicada (GPU) y seleccionar la fuente de entrada HDMI1 en el monitor."
+  },
+  "hints": [
+    "Aunque el síntoma es falta de imagen, descarta primero fallos internos: confirma si hay pitidos POST antes de abrir el gabinete.",
+    "Revisa en el 'Banco Hardware' a qué salida trasera del PC está enchufado el cable del monitor: un PC con GPU dedicada entrega video por los puertos horizontales inferiores.",
+    "Conecta el cable de video a la GPU dedicada y cambia el selector de entrada (Source) del monitor a HDMI1."
+  ],
+  "chatOptions": [
+    {
+      "id": "q2002-cambios",
+      "question": "Al volver a conectar los cables tras mover el escritorio, ¿en qué puerto enchufaste el cable del monitor?",
+      "answer": "Lo conecté en la parte superior trasera de la torre, justo al lado de donde van los cables USB y el del teclado.",
+      "category": "cambios",
+      "clueTag": "Cable de video conectado en zona superior (placa base)"
+    },
+    {
+      "id": "q2002-sintoma",
+      "question": "¿El equipo emite algún pitido al encender o las luces del teclado responden?",
+      "answer": "No hace ningún pitido raro. De hecho, si presiono la tecla Bloq Mayús la lucecita del teclado se prende y se apaga normalmente.",
+      "category": "sintoma",
+      "clueTag": "Sin pitidos POST y teclado operativo (SO arrancó)"
+    },
+    {
+      "id": "q2002-monitor",
+      "question": "¿Qué te indica el menú del monitor cuando presionas sus botones frontales?",
+      "answer": "Al tocar los botones aparece un recuadro que dice 'Entrada actual: HDMI2 - Sin señal', aunque al cambiarlo de lugar quizás toqué el botón de Source sin querer.",
+      "category": "entorno",
+      "clueTag": "Monitor configurado en entrada HDMI2"
+    },
+    {
+      "id": "q2002-puertos",
+      "question": "¿Ves otra fila horizontal de puertos de video más abajo en la parte trasera del gabinete?",
+      "answer": "Sí, ahora que me agacho a mirar hay otra ranura metálica más abajo con puertos HDMI y DisplayPort que está totalmente vacía.",
+      "category": "entorno",
+      "clueTag": "Puertos de tarjeta gráfica dedicada disponibles abajo",
+      "requiresAskedIds": ["q2002-cambios"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: WD Blue 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "motherboard",
+      "monitorSource": "HDMI2",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 42,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "WD Blue SN580 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": false
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.25.18",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.25.1",
+      "dhcpAssignedDnsPrimary": "192.168.25.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.25.18",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.25.1",
+      "dnsPrimary": "192.168.25.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-RRHH-04",
+      "macAddress": "9C-6B-00-44-21-7D",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.25.1", "mac": "00-1B-21-25-00-01", "type": "dinamico" }
+      ],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 15, "reachable": true, "ttl": 57 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 19, "reachable": true, "ttl": 117, "requiresDns": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "svargas",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dnscache": "running",
+        "dhcp": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 47,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-2002",
+          "name": "Intel(R) Ethernet Connection I219-LM",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "12.19.2.45"
+        },
+        {
+          "id": "dev-gpu-2002",
+          "name": "NVIDIA GeForce RTX 3050",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "555.99"
+        },
+        {
+          "id": "dev-ssd-2002",
+          "name": "WD Blue SN580 512GB NVMe",
+          "category": "Almacenamiento",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        }
+      ]
+    },
+    "printer": {
+      "name": "Xerox VersaLink - Talento Humano",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.25.210",
+      "configuredPortIp": "192.168.25.210",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "hardware.monitorCableTarget",
+      "operator": "equals",
+      "value": "gpu",
+      "description": "Cable de video conectado a la tarjeta gráfica dedicada (GPU)"
+    },
+    {
+      "path": "hardware.monitorSource",
+      "operator": "equals",
+      "value": "HDMI1",
+      "description": "Monitor configurado en la entrada de video correcta (HDMI1)"
+    },
+    {
+      "path": "hardware.videoSignalOk",
+      "operator": "truthy",
+      "description": "Imagen visible en el monitor"
+    }
+  ]
+}

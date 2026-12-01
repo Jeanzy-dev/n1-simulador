@@ -1,0 +1,163 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-1003-proxy",
+  "code": "INC-1003",
+  "title": "El navegador no abre ninguna página web",
+  "category": "redes",
+  "priority": "media",
+  "difficulty": "intermedio",
+  "requester": {
+    "name": "Sofía Ramírez",
+    "role": "Especialista de Talento Humano",
+    "department": "Recursos Humanos",
+    "location": "Planta 3 - Oficina 305",
+    "avatarInitials": "SR",
+    "extension": "3305"
+  },
+  "reportedSymptom": "No tengo internet en el navegador, no abre ninguna página web y aparece un error de conexión al intentar entrar al portal de nómina o a Google. Sin embargo, el chat interno sigue funcionando.",
+  "createdAt": "2026-12-01T10:05:00Z",
+  "slaMinutes": 45,
+  "optimalSteps": 4,
+  "rootCause": {
+    "code": "NET_STALE_WINHTTP_PROXY",
+    "title": "Servidor proxy corporativo obsoleto activo en WinHTTP",
+    "explanation": "La conectividad IP, DNS e ICMP (ping 8.8.8.8 y ping google.com) funcionaban correctamente, pero el equipo conservaba una regla residual de proxy (10.99.0.15:8080) tras la migración de red que bloqueaba todo el tráfico HTTP/HTTPS.",
+    "recommendedFix": "Verificar el proxy con 'netsh winhttp show proxy' y restablecer la conexión directa con 'netsh winhttp reset proxy'."
+  },
+  "hints": [
+    "Prueba 'ping 8.8.8.8' y 'ping google.com'. Si ambos responden pero la web falla, el problema está en la capa HTTP/aplicación y no en IP ni DNS.",
+    "Ejecuta 'curl https://google.com' o 'Test-NetConnection google.com -Port 443' para observar por qué falla la navegación web.",
+    "Inspecciona el proxy con 'netsh winhttp show proxy' y límpialo ejecutando 'netsh winhttp reset proxy'."
+  ],
+  "chatOptions": [
+    {
+      "id": "q1003-sintoma",
+      "question": "¿El fallo ocurre solo en un navegador o en todos (Chrome, Edge, aplicaciones web)?",
+      "answer": "En todos: ni Edge ni Chrome cargan páginas, y tampoco sincroniza OneDrive. Dice 'ERR_PROXY_CONNECTION_FAILED'.",
+      "category": "sintoma",
+      "clueTag": "Error ERR_PROXY_CONNECTION_FAILED en navegadores"
+    },
+    {
+      "id": "q1003-cambios",
+      "question": "¿Usaste este portátil recientemente en otra sede o antes de la migración de red?",
+      "answer": "Sí, este equipo era de la sede antigua donde teníamos un proxy obligatorio, y ayer me trasladaron a la sede central.",
+      "category": "cambios",
+      "clueTag": "Equipo migrado desde sede con proxy obligatorio"
+    },
+    {
+      "id": "q1003-alcance",
+      "question": "¿Otros compañeros de Recursos Humanos pueden navegar normalmente?",
+      "answer": "Sí, aquí todos navegan directo sin problema, solo falla mi portátil.",
+      "category": "alcance",
+      "clueTag": "Red corporativa opera con salida directa sin proxy"
+    },
+    {
+      "id": "q1003-vpn",
+      "question": "¿Tienes alguna VPN corporativa conectada en este momento?",
+      "answer": "No, la VPN está desconectada porque estoy físicamente en la oficina.",
+      "category": "entorno",
+      "clueTag": "Sin túnel VPN interfiriendo",
+      "requiresAskedIds": ["q1003-cambios"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": ["NVMe0: Windows Boot Manager", "USB-HDD"],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 47,
+      "beepCode": null
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": true,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "10.50.12.33",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "10.50.12.1",
+      "dhcpAssignedDnsPrimary": "10.50.12.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "10.50.12.33",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "10.50.12.1",
+      "dnsPrimary": "10.50.12.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": true,
+      "proxyAddress": "10.99.0.15:8080",
+      "vpnConnected": false,
+      "hostname": "LT-RRHH-09",
+      "macAddress": "A4-BB-6D-11-3F-90",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "10.50.12.1", "mac": "00-1A-8C-77-12-01", "type": "dinamico" },
+        { "ip": "10.50.12.10", "mac": "00-50-56-9B-12-10", "type": "dinamico" }
+      ],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 14, "reachable": true, "ttl": 57 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 17, "reachable": true, "ttl": 117, "requiresDns": true },
+        "nomina.corp.local": { "ip": "10.50.12.50", "latencyMs": 2, "reachable": true, "ttl": 128, "requiresDns": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "sramirez",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dnscache": "running",
+        "dhcp": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 49,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false
+    },
+    "printer": {
+      "name": "Brother MFC-L6900DW - RRHH",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "10.50.12.205",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "network.proxyEnabled",
+      "operator": "equals",
+      "value": false,
+      "description": "El servidor proxy residual fue desactivado"
+    },
+    {
+      "path": "network.proxyAddress",
+      "operator": "falsy",
+      "description": "Se eliminó la dirección del proxy corporativo obsoleto"
+    },
+    {
+      "path": "network.internetReachable",
+      "operator": "equals",
+      "value": true,
+      "description": "La conectividad directa a Internet permanece activa"
+    }
+  ]
+}

@@ -1,0 +1,201 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-2008-boot-order-usb",
+  "code": "INC-2008",
+  "title": "Al encender aparece pantalla negra con 'No bootable device'",
+  "category": "sistema_operativo",
+  "priority": "critica",
+  "difficulty": "intermedio",
+  "requester": {
+    "name": "Elena Paredes",
+    "role": "Jefa de Proyecto",
+    "department": "Ingeniería",
+    "location": "Planta 3 - Sala 310",
+    "avatarInitials": "EP",
+    "extension": "3109"
+  },
+  "reportedSymptom": "Buenos días, reinicié mi estación de trabajo para cerrar un informe y al volver a arrancar quedó en una pantalla negra con texto blanco que dice 'No bootable device'. ¡Por favor díganme que no se dañó mi disco con todos los planos!",
+  "createdAt": "2026-12-01T12:20:00Z",
+  "slaMinutes": 30,
+  "optimalSteps": 3,
+  "rootCause": {
+    "code": "OS_BIOS_BOOT_ORDER_USB_PRIORITY",
+    "title": "Prioridad de arranque BIOS/UEFI apuntando a una memoria USB sin sistema operativo",
+    "explanation": "La unidad NVMe SSD Samsung 980 donde reside Windows estaba completamente operativa y conectada, pero quedó un pendrive Kingston DataTraveler 32GB (solo con archivos de datos) conectado al PC y la secuencia Boot Order de la BIOS tenía el dispositivo USB en primera prioridad, bloqueando el inicio con el error 'No bootable device'.",
+    "recommendedFix": "Acceder a la pestaña 'BIOS / UEFI', mover la unidad 'NVMe SSD: Samsung 980 512GB' a la primera posición del orden de arranque (y opcionalmente desconectar el pendrive USB en el Banco Hardware) y pulsar 'Guardar cambios y reiniciar'."
+  },
+  "hints": [
+    "No asumas que el disco duro está dañado: pregunta primero a la usuaria si dejó alguna memoria USB enchufada o si alguien modificó opciones al encender.",
+    "Verifica en 'Banco Hardware' que el SSD NVMe está conectado y que hay un pendrive Kingston enchufado; luego entra a la pestaña 'BIOS / UEFI'.",
+    "En 'BIOS / UEFI', sube 'NVMe SSD: Samsung 980 512GB' al primer lugar del Boot Order y ejecuta 'Guardar y reiniciar' para eliminar el error de arranque."
+  ],
+  "chatOptions": [
+    {
+      "id": "q2008-sintoma",
+      "question": "¿El equipo llega a mostrar el logotipo inicial o emite algún pitido antes de ese mensaje?",
+      "answer": "No hace pitidos. Muestra el logo del fabricante un instante y enseguida sale una pantalla negra que dice 'No bootable device — Dispositivo USB sin sistema operativo en 1ª prioridad'.",
+      "category": "sintoma",
+      "clueTag": "POST superado; fallo en búsqueda de unidad de arranque"
+    },
+    {
+      "id": "q2008-entorno",
+      "question": "¿Tienes alguna memoria USB, disco externo o tarjeta conectada actualmente en el equipo?",
+      "answer": "Ay, sí. Ahora que miro los puertos dejé enchufado un pendrive Kingston de 32GB donde un cliente me pasó unos planos en PDF.",
+      "category": "entorno",
+      "clueTag": "Pendrive Kingston 32GB (solo datos) conectado al PC"
+    },
+    {
+      "id": "q2008-cambios",
+      "question": "¿Alguien modificó opciones de arranque o ejecutó alguna herramienta desde USB últimamente?",
+      "answer": "La semana pasada vino un técnico a pasar un diagnóstico desde un USB booteable y cambió el orden de inicio en la pantalla azul/gris del arranque.",
+      "category": "cambios",
+      "clueTag": "Boot Order de BIOS alterado previamente hacia USB"
+    },
+    {
+      "id": "q2008-datos",
+      "question": "Antes de reiniciar, ¿notaste lentitud extrema, pantallas azules o algún aviso de fallo en el disco?",
+      "answer": "Ninguno, Windows iba rapidísimo hasta hace cinco minutos; solo reinicié para aplicar el cierre de sesión de un programa de CAD.",
+      "category": "sintoma",
+      "clueTag": "SSD NVMe funcionaba sin síntomas de fallo previo",
+      "requiresAskedIds": ["q2008-entorno"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "USB: Kingston DataTraveler 32GB",
+        "NVMe SSD: Samsung 980 512GB",
+        "PXE Network Boot"
+      ],
+      "bootError": "No bootable device — Dispositivo USB sin sistema operativo en 1ª prioridad"
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 41,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "Samsung 980 NVMe 512GB",
+      "usbConnected": true,
+      "usbDeviceName": "Kingston DataTraveler 32GB (Sin SO)",
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.35.19",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.35.1",
+      "dhcpAssignedDnsPrimary": "192.168.35.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.35.19",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.35.1",
+      "dnsPrimary": "192.168.35.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "WS-ING-10",
+      "macAddress": "D8-5E-D3-35-19-0A",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.35.1", "mac": "00-1B-21-35-00-01", "type": "dinamico" }
+      ],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 14, "reachable": true, "ttl": 57 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 17, "reachable": true, "ttl": 117, "requiresDns": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro for Workstations)",
+      "loggedUser": "eparedes",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dnscache": "running",
+        "dhcp": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 68,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-ssd-2008",
+          "name": "Samsung SSD 980 512GB NVMe",
+          "category": "Almacenamiento",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        },
+        {
+          "id": "dev-usb-2008",
+          "name": "Kingston DataTraveler 32GB USB Device",
+          "category": "USB",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        },
+        {
+          "id": "dev-gpu-2008",
+          "name": "NVIDIA RTX A2000 12GB",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "551.86"
+        },
+        {
+          "id": "dev-net-2008",
+          "name": "Intel(R) Ethernet Controller I225-V",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "2.1.3.15"
+        }
+      ]
+    },
+    "printer": {
+      "name": "HP DesignJet Plotter - Ingeniería",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.35.220",
+      "configuredPortIp": "192.168.35.220",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "power.biosBootOrder.0",
+      "operator": "starts_with",
+      "value": "NVMe SSD",
+      "description": "Unidad NVMe SSD establecida como primera opción en el Boot Order de BIOS"
+    },
+    {
+      "path": "power.bootError",
+      "operator": "falsy",
+      "description": "Error de arranque 'No bootable device' eliminado tras guardar y reiniciar"
+    },
+    {
+      "path": "power.isPoweredOn",
+      "operator": "truthy",
+      "description": "Equipo encendido y arrancando el sistema operativo"
+    }
+  ]
+}

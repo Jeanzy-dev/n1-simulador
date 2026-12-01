@@ -1,0 +1,594 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simulador-soporte-n1.local/schemas/ticket-scenario.schema.json",
+  "title": "TicketScenario",
+  "description": "Esquema formal para validar escenarios/tickets JSON del Simulador Interactivo de Soporte Técnico N1.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "code",
+    "title",
+    "category",
+    "priority",
+    "difficulty",
+    "requester",
+    "reportedSymptom",
+    "createdAt",
+    "slaMinutes",
+    "optimalSteps",
+    "rootCause",
+    "hints",
+    "chatOptions",
+    "initialState",
+    "resolutionConditions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Versión semántica del esquema de ticket (ej. 1.0.0)."
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Identificador único en formato slug (ej. inc-1001-dns)."
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z]+-\\d+$",
+      "description": "Código visible estilo mesa de ayuda (ej. INC-1001)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "description": "Título del ticket tal como lo reporta el usuario (síntoma vago, sin revelar la causa raíz)."
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "redes",
+        "hardware",
+        "impresoras",
+        "sistema_operativo",
+        "cuentas_ad_m365"
+      ]
+    },
+    "priority": {
+      "type": "string",
+      "enum": ["baja", "media", "alta", "critica"]
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["basico", "intermedio", "avanzado"]
+    },
+    "requester": {
+      "$ref": "#/$defs/TicketRequester"
+    },
+    "reportedSymptom": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Descripción inicial del problema redactada por el usuario final."
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fecha/hora de creación en formato ISO-8601."
+    },
+    "slaMinutes": {
+      "type": "integer",
+      "minimum": 5,
+      "description": "Tiempo objetivo de resolución SLA en minutos."
+    },
+    "optimalSteps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Cantidad óptima de pasos de diagnóstico/reparación para resolver el ticket."
+    },
+    "rootCause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "title", "explanation", "recommendedFix"],
+      "properties": {
+        "code": { "type": "string", "minLength": 3 },
+        "title": { "type": "string", "minLength": 5 },
+        "explanation": { "type": "string", "minLength": 15 },
+        "recommendedFix": { "type": "string", "minLength": 10 }
+      }
+    },
+    "hints": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 5 },
+      "description": "Pistas progresivas de apoyo (cada pista revelada descuenta 5 puntos)."
+    },
+    "chatOptions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ChatQuestionOption" }
+    },
+    "initialState": {
+      "$ref": "#/$defs/MachineState"
+    },
+    "resolutionConditions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ResolutionCondition" }
+    },
+    "destructiveRules": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/DestructiveRule" }
+    },
+    "commandOverrides": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "description": "Mapa opcional de comando normalizado a salida personalizada."
+    }
+  },
+  "$defs": {
+    "TicketRequester": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "role", "department", "location", "avatarInitials"],
+      "properties": {
+        "name": { "type": "string", "minLength": 2 },
+        "role": { "type": "string", "minLength": 2 },
+        "department": { "type": "string", "minLength": 2 },
+        "location": { "type": "string", "minLength": 2 },
+        "avatarInitials": { "type": "string", "minLength": 1, "maxLength": 3 },
+        "extension": { "type": "string" }
+      }
+    },
+    "ChatQuestionOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "question", "answer"],
+      "properties": {
+        "id": { "type": "string", "minLength": 2 },
+        "question": { "type": "string", "minLength": 5 },
+        "answer": { "type": "string", "minLength": 5 },
+        "category": {
+          "type": "string",
+          "enum": ["alcance", "entorno", "cambios", "sintoma"]
+        },
+        "clueTag": { "type": "string" },
+        "requiresAskedIds": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "ResolutionCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "operator", "description"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 3,
+          "description": "Ruta dot-notation dentro de MachineState con soporte para índices numéricos de arrays (ej. network.dnsWorking, power.biosBootOrder.0, os.devices.0.status, activeDirectory.users.0.groups, m365.users.0.licenses)."
+        },
+        "operator": {
+          "type": "string",
+          "enum": [
+            "equals",
+            "not_equals",
+            "starts_with",
+            "not_starts_with",
+            "truthy",
+            "falsy",
+            "includes",
+            "not_includes"
+          ]
+        },
+        "value": {
+          "type": ["string", "number", "boolean", "null"]
+        },
+        "description": { "type": "string", "minLength": 5 }
+      }
+    },
+    "DestructiveRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commandPattern", "penalty", "reason"],
+      "properties": {
+        "commandPattern": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Expresión regular (insensible a mayúsculas) o patrón de texto."
+        },
+        "penalty": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "reason": { "type": "string", "minLength": 5 }
+      }
+    },
+    "PowerState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outletOn",
+        "psuSwitchOn",
+        "powerCableConnected",
+        "powerButtonConnected",
+        "isPoweredOn",
+        "biosBootOrder",
+        "bootError"
+      ],
+      "properties": {
+        "outletOn": { "type": "boolean" },
+        "psuSwitchOn": { "type": "boolean" },
+        "powerCableConnected": { "type": "boolean" },
+        "powerButtonConnected": { "type": "boolean" },
+        "isPoweredOn": { "type": "boolean" },
+        "biosBootOrder": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "bootError": { "type": ["string", "null"] }
+      }
+    },
+    "HardwareState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "monitorCableTarget",
+        "monitorSource",
+        "monitorExpectedSource",
+        "ramSeated",
+        "ramClean",
+        "cpuFanSpinning",
+        "cpuTempC",
+        "beepCode"
+      ],
+      "properties": {
+        "monitorCableTarget": {
+          "type": "string",
+          "enum": ["gpu", "motherboard", "disconnected"]
+        },
+        "monitorSource": { "type": "string", "enum": ["HDMI1", "HDMI2", "DP1"] },
+        "monitorExpectedSource": { "type": "string", "enum": ["HDMI1", "HDMI2", "DP1"] },
+        "ramSeated": { "type": "boolean" },
+        "ramClean": { "type": "boolean" },
+        "cpuFanSpinning": { "type": "boolean" },
+        "cpuTempC": { "type": "number" },
+        "beepCode": { "type": ["string", "null"] },
+        "ssdConnected": { "type": "boolean" },
+        "ssdModel": { "type": "string" },
+        "usbConnected": { "type": "boolean" },
+        "usbDeviceName": { "type": "string" },
+        "caseFanSpinning": { "type": "boolean" },
+        "videoSignalOk": { "type": "boolean" }
+      }
+    },
+    "ArpEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ip", "mac", "type"],
+      "properties": {
+        "ip": { "type": "string" },
+        "mac": { "type": "string" },
+        "type": { "type": "string", "enum": ["dinamico", "estatico"] }
+      }
+    },
+    "ReachableHost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ip", "latencyMs", "reachable"],
+      "properties": {
+        "ip": { "type": "string" },
+        "latencyMs": { "type": "number", "minimum": 0 },
+        "reachable": { "type": "boolean" },
+        "ttl": { "type": "integer", "minimum": 1, "maximum": 255 },
+        "requiresDns": { "type": "boolean" },
+        "requiresVpn": { "type": "boolean" }
+      }
+    },
+    "NetworkState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapterName",
+        "adapterStatus",
+        "ethernetConnected",
+        "wifiEnabled",
+        "dhcpEnabled",
+        "dhcpServerReachable",
+        "dhcpAssignedIp",
+        "dhcpAssignedMask",
+        "dhcpAssignedGateway",
+        "dhcpAssignedDnsPrimary",
+        "dhcpAssignedDnsSecondary",
+        "ipAddress",
+        "subnetMask",
+        "defaultGateway",
+        "dnsPrimary",
+        "dnsSecondary",
+        "dnsWorking",
+        "gatewayReachable",
+        "internetReachable",
+        "proxyEnabled",
+        "proxyAddress",
+        "vpnConnected",
+        "hostname",
+        "macAddress",
+        "winsockCorrupted",
+        "arpTable",
+        "hosts"
+      ],
+      "properties": {
+        "adapterName": { "type": "string" },
+        "adapterStatus": { "type": "string", "enum": ["up", "disconnected", "disabled"] },
+        "ethernetConnected": { "type": "boolean" },
+        "wifiEnabled": { "type": "boolean" },
+        "dhcpEnabled": { "type": "boolean" },
+        "dhcpServerReachable": { "type": "boolean" },
+        "dhcpAssignedIp": { "type": "string" },
+        "dhcpAssignedMask": { "type": "string" },
+        "dhcpAssignedGateway": { "type": "string" },
+        "dhcpAssignedDnsPrimary": { "type": "string" },
+        "dhcpAssignedDnsSecondary": { "type": "string" },
+        "ipAddress": { "type": "string" },
+        "subnetMask": { "type": "string" },
+        "defaultGateway": { "type": "string" },
+        "dnsPrimary": { "type": "string" },
+        "dnsSecondary": { "type": "string" },
+        "dnsWorking": { "type": "boolean" },
+        "gatewayReachable": { "type": "boolean" },
+        "internetReachable": { "type": "boolean" },
+        "proxyEnabled": { "type": "boolean" },
+        "proxyAddress": { "type": ["string", "null"] },
+        "vpnConnected": { "type": "boolean" },
+        "vpnServer": { "type": "string" },
+        "vpnError": { "type": ["string", "null"] },
+        "hostname": { "type": "string" },
+        "macAddress": { "type": "string" },
+        "winsockCorrupted": { "type": "boolean" },
+        "arpTable": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ArpEntry" }
+        },
+        "hosts": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/ReachableHost" }
+        }
+      }
+    },
+    "DeviceManagerEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "category", "status", "driverVersion"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 2 },
+        "category": {
+          "type": "string",
+          "enum": ["Red", "Pantalla", "Impresoras", "USB", "Almacenamiento"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ok", "disabled", "driver_error", "warning"]
+        },
+        "driverVersion": { "type": "string" }
+      }
+    },
+    "OsState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "osVersion",
+        "loggedUser",
+        "domain",
+        "services",
+        "diskUsagePercent",
+        "corruptedSystemFiles",
+        "tempProfileActive"
+      ],
+      "properties": {
+        "osVersion": { "type": "string" },
+        "loggedUser": { "type": "string" },
+        "domain": { "type": "string" },
+        "services": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "enum": ["running", "stopped", "stuck"]
+          }
+        },
+        "diskUsagePercent": { "type": "number", "minimum": 0, "maximum": 100 },
+        "corruptedSystemFiles": { "type": "boolean" },
+        "tempProfileActive": { "type": "boolean" },
+        "devices": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/DeviceManagerEntry" }
+        }
+      }
+    },
+    "PrinterState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "connected",
+        "connectionType",
+        "paperJam",
+        "tonerEmpty",
+        "offlineMode",
+        "queueCount"
+      ],
+      "properties": {
+        "name": { "type": "string" },
+        "connected": { "type": "boolean" },
+        "connectionType": { "type": "string", "enum": ["usb", "network"] },
+        "ipAddress": { "type": "string" },
+        "configuredPortIp": { "type": "string" },
+        "paperJam": { "type": "boolean" },
+        "tonerEmpty": { "type": "boolean" },
+        "offlineMode": { "type": "boolean" },
+        "queueCount": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "AdUserRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "samAccountName",
+        "displayName",
+        "email",
+        "department",
+        "ou",
+        "status",
+        "lockedOut",
+        "badPasswordCount",
+        "passwordExpired",
+        "mustChangePasswordAtNextLogon",
+        "accountExpired",
+        "groups"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "samAccountName": { "type": "string", "minLength": 1 },
+        "displayName": { "type": "string", "minLength": 2 },
+        "email": { "type": "string" },
+        "department": { "type": "string" },
+        "ou": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["activo", "bloqueado", "expirado", "deshabilitado"]
+        },
+        "lockedOut": { "type": "boolean" },
+        "badPasswordCount": { "type": "integer", "minimum": 0 },
+        "passwordExpired": { "type": "boolean" },
+        "mustChangePasswordAtNextLogon": { "type": "boolean" },
+        "accountExpired": { "type": "boolean" },
+        "groups": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "lastLogon": { "type": "string" }
+      }
+    },
+    "ActiveDirectoryState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domainName", "availableGroups", "users"],
+      "properties": {
+        "domainName": { "type": "string", "minLength": 2 },
+        "availableGroups": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "users": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/AdUserRecord" }
+        }
+      }
+    },
+    "M365LicenseSku": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sku", "name", "total", "assigned"],
+      "properties": {
+        "sku": { "type": "string", "minLength": 2 },
+        "name": { "type": "string", "minLength": 2 },
+        "total": { "type": "integer", "minimum": 0 },
+        "assigned": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "M365SharedMailbox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address", "displayName", "members"],
+      "properties": {
+        "address": { "type": "string", "minLength": 3 },
+        "displayName": { "type": "string", "minLength": 2 },
+        "members": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "M365UserRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "upn",
+        "displayName",
+        "department",
+        "signInBlocked",
+        "licenses",
+        "mfaStatus",
+        "mailboxUsedGb",
+        "mailboxQuotaGb",
+        "archiveEnabled",
+        "aliases",
+        "sharedMailboxes"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "upn": { "type": "string", "minLength": 3 },
+        "displayName": { "type": "string", "minLength": 2 },
+        "department": { "type": "string" },
+        "signInBlocked": { "type": "boolean" },
+        "licenses": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "mfaStatus": {
+          "type": "string",
+          "enum": ["activo", "requiere_registro", "bloqueado", "deshabilitado"]
+        },
+        "mfaDevice": { "type": "string" },
+        "mfaResetDone": { "type": "boolean" },
+        "mailboxUsedGb": { "type": "number", "minimum": 0 },
+        "mailboxQuotaGb": { "type": "number", "minimum": 1 },
+        "archiveEnabled": { "type": "boolean" },
+        "credentialLoopDetected": { "type": "boolean" },
+        "tokenRevoked": { "type": "boolean" },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "sharedMailboxes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "M365TenantState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tenantName", "availableLicenses", "users", "sharedMailboxes"],
+      "properties": {
+        "tenantName": { "type": "string", "minLength": 2 },
+        "availableLicenses": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/M365LicenseSku" }
+        },
+        "users": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/M365UserRecord" }
+        },
+        "sharedMailboxes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/M365SharedMailbox" }
+        }
+      }
+    },
+    "MachineState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["power", "hardware", "network", "os", "printer"],
+      "properties": {
+        "power": { "$ref": "#/$defs/PowerState" },
+        "hardware": { "$ref": "#/$defs/HardwareState" },
+        "network": { "$ref": "#/$defs/NetworkState" },
+        "os": { "$ref": "#/$defs/OsState" },
+        "printer": { "$ref": "#/$defs/PrinterState" },
+        "activeDirectory": { "$ref": "#/$defs/ActiveDirectoryState" },
+        "m365": { "$ref": "#/$defs/M365TenantState" }
+      }
+    }
+  }
+}

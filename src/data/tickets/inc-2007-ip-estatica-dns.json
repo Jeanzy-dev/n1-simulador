@@ -1,0 +1,204 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-2007-ip-estatica-dns",
+  "code": "INC-2007",
+  "title": "Sin acceso a internet tras intentar configurar la red en el puesto",
+  "category": "redes",
+  "priority": "alta",
+  "difficulty": "intermedio",
+  "requester": {
+    "name": "Diego Navarro",
+    "role": "Técnico de Operaciones",
+    "department": "Operaciones",
+    "location": "Planta 4 - Puesto 22",
+    "avatarInitials": "DN",
+    "extension": "4022"
+  },
+  "reportedSymptom": "Hola, hace un rato seguí un instructivo viejo para probar una herramienta en mi puesto y modifiqué unos valores de la red. Ahora Windows marca 'Sin acceso a Internet' y no me abre ni el correo ni la intranet.",
+  "createdAt": "2026-12-01T12:10:00Z",
+  "slaMinutes": 35,
+  "optimalSteps": 3,
+  "rootCause": {
+    "code": "NET_WRONG_STATIC_SUBNET_AND_DNS",
+    "title": "Configuración manual IPv4 y DNS en una subred ajena a la VLAN corporativa",
+    "explanation": "El usuario desactivó DHCP y configuró una IP fija (192.168.99.50), puerta de enlace (192.168.99.1) y DNS (192.168.99.2) fuera del segmento de red de la Planta 4 (192.168.30.0/24). Al no pertenecer a la subred real, el equipo no podía alcanzar el gateway ni resolver nombres DNS.",
+    "recommendedFix": "Cambiar la configuración del adaptador Ethernet a obtención automática de IP y DNS por DHCP desde el Panel de Control (Adaptador de Red) o mediante 'netsh interface ip set address \"Ethernet\" dhcp' y 'netsh interface ip set dns \"Ethernet\" dhcp'."
+  },
+  "hints": [
+    "Ejecuta 'ipconfig /all' en la Terminal o inspecciona el Adaptador de Red en el Panel de Control para revisar si DHCP está habilitado y en qué subred se encuentra el equipo.",
+    "La IP 192.168.99.50 y el DNS 192.168.99.2 fueron puestos manualmente y no coinciden con la red corporativa de Planta 4 (192.168.30.x).",
+    "Restablece el adaptador Ethernet a IP automática (DHCP) y DNS automático desde 'Panel de Control > Adaptador de Red' o usando 'netsh interface ip set address/dns \"Ethernet\" dhcp'."
+  ],
+  "chatOptions": [
+    {
+      "id": "q2007-cambios",
+      "question": "¿Qué ajustes exactamente cambiaste en el equipo siguiendo ese instructivo?",
+      "answer": "Entré a las propiedades de red IPv4 y escribí a mano una dirección 192.168.99.50, una puerta de enlace y un DNS que salían en el manual antiguo.",
+      "category": "cambios",
+      "clueTag": "IP, Gateway y DNS configurados manualmente en 192.168.99.x"
+    },
+    {
+      "id": "q2007-alcance",
+      "question": "¿Tus compañeros de la Planta 4 navegan con normalidad en la misma red?",
+      "answer": "Sí, todos en Operaciones tienen internet perfecto. De hecho vi en el PC de al lado que su dirección empieza por 192.168.30.",
+      "category": "alcance",
+      "clueTag": "Subred corporativa operativa en Planta 4: 192.168.30.x"
+    },
+    {
+      "id": "q2007-entorno",
+      "question": "¿Confirmas que el cable Ethernet está bien conectado y con luces encendidas en el puerto?",
+      "answer": "Sí, el cable está firme en el conector de pared y la lucecita de la tarjeta de red parpadea en verde.",
+      "category": "entorno",
+      "clueTag": "Enlace físico Ethernet activo"
+    },
+    {
+      "id": "q2007-respaldo",
+      "question": "¿Necesitas conservar esa IP fija o tu equipo normalmente obtiene la red de forma automática?",
+      "answer": "No la necesito para nada, ya terminé la prueba. Normalmente mi PC siempre estuvo en automático por DHCP.",
+      "category": "cambios",
+      "clueTag": "El puesto debe volver a configuración automática DHCP",
+      "requiresAskedIds": ["q2007-cambios"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: Samsung 980 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 45,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "Samsung 980 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": false,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.30.84",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.30.1",
+      "dhcpAssignedDnsPrimary": "192.168.30.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.99.50",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.99.1",
+      "dnsPrimary": "192.168.99.2",
+      "dnsSecondary": "",
+      "dnsWorking": false,
+      "gatewayReachable": false,
+      "internetReachable": false,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-OPS-22",
+      "macAddress": "00-2B-67-30-84-F1",
+      "winsockCorrupted": false,
+      "arpTable": [],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 14, "reachable": true, "ttl": 57 },
+        "1.1.1.1": { "ip": "1.1.1.1", "latencyMs": 11, "reachable": true, "ttl": 58 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 17, "reachable": true, "ttl": 117, "requiresDns": true },
+        "intranet.corp": { "ip": "192.168.30.20", "latencyMs": 2, "reachable": true, "ttl": 128, "requiresDns": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "dnavarro",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dhcp": "running",
+        "dnscache": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 57,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-2007",
+          "name": "Intel(R) Ethernet Connection I219-V",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "12.19.2.45"
+        },
+        {
+          "id": "dev-gpu-2007",
+          "name": "Intel(R) UHD Graphics 770",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "31.0.101.5186"
+        },
+        {
+          "id": "dev-ssd-2007",
+          "name": "Samsung SSD 980 512GB NVMe",
+          "category": "Almacenamiento",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        }
+      ]
+    },
+    "printer": {
+      "name": "Kyocera ECOSYS - Operaciones",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.30.200",
+      "configuredPortIp": "192.168.30.200",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "network.dhcpEnabled",
+      "operator": "truthy",
+      "description": "Adaptador restablecido a asignación automática por DHCP"
+    },
+    {
+      "path": "network.ipAddress",
+      "operator": "starts_with",
+      "value": "192.168.30.",
+      "description": "Dirección IP válida dentro de la subred corporativa (192.168.30.x)"
+    },
+    {
+      "path": "network.dnsWorking",
+      "operator": "truthy",
+      "description": "Resolución DNS operativa"
+    },
+    {
+      "path": "network.internetReachable",
+      "operator": "truthy",
+      "description": "Conectividad a Internet restablecida"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "netsh\\s+interface\\s+set\\s+interface.*disable",
+      "penalty": 10,
+      "reason": "Deshabilitar el adaptador Ethernet en lugar de restablecer la configuración DHCP"
+    }
+  ]
+}

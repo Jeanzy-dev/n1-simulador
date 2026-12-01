@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-1001-dns",
+  "code": "INC-1001",
+  "title": "No tengo internet en mi equipo",
+  "category": "redes",
+  "priority": "alta",
+  "difficulty": "basico",
+  "requester": {
+    "name": "Laura Méndez",
+    "role": "Ejecutiva Comercial",
+    "department": "Ventas Corporativas",
+    "location": "Planta 2 - Puesto 14",
+    "avatarInitials": "LM",
+    "extension": "2140"
+  },
+  "reportedSymptom": "Hola, desde hace media hora no tengo internet en mi PC. No me abre ni el correo web ni Google, y tengo una presentación con un cliente en 20 minutos.",
+  "createdAt": "2026-12-01T09:15:00Z",
+  "slaMinutes": 30,
+  "optimalSteps": 4,
+  "rootCause": {
+    "code": "NET_STATIC_DNS_INVALID",
+    "title": "Servidor DNS estático obsoleto o inalcanzable",
+    "explanation": "El adaptador Ethernet disponía de una dirección IP y puerta de enlace válidas con salida real a Internet (ping 8.8.8.8 respondía), pero tenía configurado de forma estática un servidor DNS antiguo (192.168.10.254) que dejó de responder, impidiendo resolver cualquier nombre de dominio.",
+    "recommendedFix": "Cambiar la configuración DNS a automática por DHCP (netsh interface ip set dns \"Ethernet\" dhcp) o asignar un servidor DNS operativo como 8.8.8.8 o 1.1.1.1."
+  },
+  "hints": [
+    "No asumas que falta conexión física: prueba primero si alcanzas una IP pública como 8.8.8.8 y compara el resultado con ping google.com.",
+    "Ejecuta 'ipconfig /all' y revisa qué servidor DNS tiene asignado el adaptador Ethernet. Prueba consultarlo con 'nslookup google.com'.",
+    "El DNS 192.168.10.254 está fuera de servicio. Reconfigura los DNS con: netsh interface ip set dns \"Ethernet\" dhcp (o static 8.8.8.8)."
+  ],
+  "chatOptions": [
+    {
+      "id": "q1001-alcance",
+      "question": "¿El problema afecta solo a tu equipo o también a tus compañeros de alrededor?",
+      "answer": "Mis dos compañeros de al lado navegan sin ningún problema, es únicamente mi ordenador.",
+      "category": "alcance",
+      "clueTag": "Incidente aislado a un solo puesto"
+    },
+    {
+      "id": "q1001-sintoma",
+      "question": "¿Qué mensaje exacto te muestra el navegador cuando intentas abrir una página?",
+      "answer": "Me dice 'No se puede acceder a este sitio web' y abajo aparece algo como DNS_PROBE_FINISHED_BAD_CONFIG.",
+      "category": "sintoma",
+      "clueTag": "Error de navegador apunta a DNS"
+    },
+    {
+      "id": "q1001-cambios",
+      "question": "¿Hubo algún cambio reciente o mantenimiento en tu equipo o en la oficina?",
+      "answer": "Ayer por la tarde migraron un servidor antiguo de la planta 2 y recuerdo que el técnico anterior me había dejado unos números escritos a mano en la tarjeta de red hace meses.",
+      "category": "cambios",
+      "clueTag": "Posible configuración manual heredada tras migración"
+    },
+    {
+      "id": "q1001-cable",
+      "question": "¿Puedes confirmar si el icono de red en Windows aparece conectado o con un aviso de error?",
+      "answer": "El icono de red abajo a la derecha aparece normal, como conectado por cable, sin la bola del mundo.",
+      "category": "entorno",
+      "clueTag": "Enlace físico Ethernet activo",
+      "requiresAskedIds": ["q1001-alcance"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": ["NVMe0: Windows Boot Manager", "USB-HDD", "PXE Network"],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 44,
+      "beepCode": null
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": false,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.10.45",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.10.1",
+      "dhcpAssignedDnsPrimary": "192.168.10.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.10.45",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.10.1",
+      "dnsPrimary": "192.168.10.254",
+      "dnsSecondary": "",
+      "dnsWorking": false,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-VENTAS-14",
+      "macAddress": "4C-CC-6A-82-19-B4",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.10.1", "mac": "00-1B-21-9A-44-01", "type": "dinamico" },
+        { "ip": "192.168.10.10", "mac": "00-50-56-8F-10-10", "type": "dinamico" }
+      ],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 15, "reachable": true, "ttl": 57 },
+        "1.1.1.1": { "ip": "1.1.1.1", "latencyMs": 12, "reachable": true, "ttl": 58 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 18, "reachable": true, "ttl": 117, "requiresDns": true },
+        "intranet.corp": { "ip": "192.168.10.20", "latencyMs": 2, "reachable": true, "ttl": 128, "requiresDns": true },
+        "correo.corp.local": { "ip": "192.168.10.25", "latencyMs": 2, "reachable": true, "ttl": 128, "requiresDns": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "lmendez",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dnscache": "running",
+        "dhcp": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 58,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false
+    },
+    "printer": {
+      "name": "Ricoh IM C3000 - Planta 2",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.10.200",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "network.dnsWorking",
+      "operator": "equals",
+      "value": true,
+      "description": "La resolución de nombres DNS está operativa"
+    },
+    {
+      "path": "network.dnsPrimary",
+      "operator": "not_equals",
+      "value": "192.168.10.254",
+      "description": "Se reemplazó el servidor DNS obsoleto (192.168.10.254)"
+    },
+    {
+      "path": "network.internetReachable",
+      "operator": "equals",
+      "value": true,
+      "description": "El equipo mantiene conectividad a Internet"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "netsh\\s+interface\\s+set\\s+interface.*disable",
+      "penalty": 10,
+      "reason": "Deshabilitar el adaptador innecesariamente durante una falla exclusiva de DNS"
+    }
+  ]
+}

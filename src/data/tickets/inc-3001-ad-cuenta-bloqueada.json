@@ -1,0 +1,340 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-3001-ad-cuenta-bloqueada",
+  "code": "INC-3001",
+  "title": "No puedo iniciar sesión en Windows, me rechaza la contraseña cada vez",
+  "category": "cuentas_ad_m365",
+  "priority": "alta",
+  "difficulty": "basico",
+  "requester": {
+    "name": "Lucía Mendoza",
+    "role": "Ejecutiva Comercial",
+    "department": "Ventas",
+    "location": "Planta 2 - Puesto 14",
+    "avatarInitials": "LM",
+    "extension": "2104"
+  },
+  "reportedSymptom": "Hola soporte, acabo de volver de vacaciones y no puedo iniciar sesión en Windows en mi equipo. He probado varias veces con mi contraseña de siempre y me la rechaza cada vez.",
+  "createdAt": "2026-12-01T08:15:00Z",
+  "slaMinutes": 30,
+  "optimalSteps": 3,
+  "rootCause": {
+    "code": "AD_ACCOUNT_LOCKED_PASSWORD_EXPIRED",
+    "title": "Cuenta bloqueada por intentos fallidos y contraseña expirada en Active Directory",
+    "explanation": "Durante las vacaciones de la usuaria su contraseña de dominio venció (passwordExpired: true). Al intentar iniciar sesión repetidamente con la clave anterior acumuló 6 intentos fallidos (badPasswordCount: 6), activando la política de bloqueo automático de Active Directory (lockedOut: true, status: 'bloqueado').",
+    "recommendedFix": "Inspeccionar la cuenta lmendoza en la consola de Active Directory (ADUC), desbloquear la cuenta y restablecer la contraseña marcando la opción de cambio obligatorio en el próximo inicio de sesión."
+  },
+  "hints": [
+    "Antes de modificar nada, entrevista a la usuaria en el Chat de Soporte para saber si estuvo ausente y cuántos intentos realizó.",
+    "Abre la pestaña 'Consolas AD / M365' (Active Directory) y busca al usuario 'lmendoza' para inspeccionar su estado de bloqueo y expiración.",
+    "Debes realizar dos acciones en AD sobre lmendoza: primero desbloquear la cuenta y luego restablecer la contraseña con 'El usuario debe cambiar la contraseña en el siguiente inicio de sesión' activado."
+  ],
+  "chatOptions": [
+    {
+      "id": "q3001-sintoma",
+      "question": "¿Qué mensaje exacto te muestra Windows cuando intentas iniciar sesión?",
+      "answer": "Al principio decía que la contraseña no era válida o había caducado, y después de varios intentos me salió un aviso indicando que la cuenta a la que hago referencia está bloqueada.",
+      "category": "sintoma",
+      "clueTag": "Aviso de contraseña caducada y posterior bloqueo de cuenta"
+    },
+    {
+      "id": "q3001-cambios",
+      "question": "¿Cambiaste tu contraseña hace poco o estuviste fuera de la oficina recientemente?",
+      "answer": "Estuve de vacaciones dos semanas. Antes de irme Windows me mostró un aviso de que mi clave vencería en pocos días, pero olvidé actualizarla.",
+      "category": "cambios",
+      "clueTag": "Contraseña de dominio expirada durante vacaciones"
+    },
+    {
+      "id": "q3001-alcance",
+      "question": "¿Otros compañeros del área de Ventas tienen problemas para entrar a sus equipos?",
+      "answer": "No, todos en mi fila están trabajando sin problemas; solo ocurre con mi usuario.",
+      "category": "alcance",
+      "clueTag": "Incidente aislado a la cuenta lmendoza"
+    },
+    {
+      "id": "q3001-intentos",
+      "question": "¿Recuerdas cuántas veces probaste la clave anterior o si la tenías guardada en otro dispositivo?",
+      "answer": "Probé unas 5 o 6 veces seguidas pensando que tenía el Bloq Mayús activado, y además el correo del móvil seguía intentando conectar con la contraseña vieja.",
+      "category": "entorno",
+      "clueTag": "Múltiples intentos fallidos dispararon bloqueo automático",
+      "requiresAskedIds": ["q3001-cambios"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: Samsung PM9A1 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "DP1",
+      "monitorExpectedSource": "DP1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 43,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "Samsung PM9A1 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.10.44",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.10.1",
+      "dhcpAssignedDnsPrimary": "192.168.10.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.10.44",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.10.1",
+      "dnsPrimary": "192.168.10.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-VNT-14",
+      "macAddress": "3C-7C-3F-41-22-14",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.10.1", "mac": "00-1B-21-10-00-01", "type": "dinamico" },
+        { "ip": "192.168.10.10", "mac": "00-1B-21-10-00-10", "type": "dinamico" }
+      ],
+      "hosts": {
+        "dc01.corporativo.local": { "ip": "192.168.10.10", "latencyMs": 2, "reachable": true, "ttl": 128, "requiresDns": true },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 14, "reachable": true, "ttl": 117, "requiresDns": true },
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 11, "reachable": true, "ttl": 57 }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "lmendoza",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dhcp": "running",
+        "dnscache": "running",
+        "netlogon": "running"
+      },
+      "diskUsagePercent": 51,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-3001",
+          "name": "Intel(R) Ethernet Connection I219-LM",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "12.19.2.50"
+        },
+        {
+          "id": "dev-gpu-3001",
+          "name": "Intel(R) UHD Graphics 770",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "31.0.101.5186"
+        }
+      ]
+    },
+    "printer": {
+      "name": "HP LaserJet Pro - Ventas",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.10.205",
+      "configuredPortIp": "192.168.10.205",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    },
+    "activeDirectory": {
+      "domainName": "corporativo.local",
+      "availableGroups": [
+        "Usuarios del dominio",
+        "FS-Ventas-RW",
+        "FS-Finanzas-RW",
+        "VPN-Corporativa",
+        "Impresoras-Oficina"
+      ],
+      "users": [
+        {
+          "id": "ad-lmendoza",
+          "samAccountName": "lmendoza",
+          "displayName": "Lucía Mendoza",
+          "email": "lmendoza@corporativo.local",
+          "department": "Ventas",
+          "ou": "OU=Ventas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "bloqueado",
+          "lockedOut": true,
+          "badPasswordCount": 6,
+          "passwordExpired": true,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Ventas-RW"],
+          "lastLogon": "2026-11-16T18:05:00Z"
+        },
+        {
+          "id": "ad-cvega",
+          "samAccountName": "cvega",
+          "displayName": "Carlos Vega",
+          "email": "cvega@corporativo.local",
+          "department": "Ventas",
+          "ou": "OU=Ventas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Ventas-RW", "Impresoras-Oficina"],
+          "lastLogon": "2026-12-01T07:58:00Z"
+        },
+        {
+          "id": "ad-erios",
+          "samAccountName": "erios",
+          "displayName": "Elena Ríos",
+          "email": "erios@corporativo.local",
+          "department": "Finanzas",
+          "ou": "OU=Finanzas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 1,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Finanzas-RW"],
+          "lastLogon": "2026-12-01T08:02:00Z"
+        },
+        {
+          "id": "ad-mruiz",
+          "samAccountName": "mruiz",
+          "displayName": "Martín Ruiz",
+          "email": "mruiz@corporativo.local",
+          "department": "Finanzas",
+          "ou": "OU=Finanzas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Finanzas-RW", "VPN-Corporativa"],
+          "lastLogon": "2026-12-01T07:45:00Z"
+        }
+      ]
+    },
+    "m365": {
+      "tenantName": "Corporativo S.A. (corporativo.local)",
+      "availableLicenses": [
+        { "sku": "M365_BUSINESS_STANDARD", "name": "Microsoft 365 Business Standard", "total": 40, "assigned": 35 },
+        { "sku": "M365_E3", "name": "Microsoft 365 E3", "total": 25, "assigned": 20 },
+        { "sku": "EXCHANGE_ONLINE_P1", "name": "Exchange Online Plan 1", "total": 20, "assigned": 14 }
+      ],
+      "users": [
+        {
+          "id": "m365-lmendoza",
+          "upn": "lmendoza@corporativo.local",
+          "displayName": "Lucía Mendoza",
+          "department": "Ventas",
+          "signInBlocked": false,
+          "licenses": ["M365_BUSINESS_STANDARD"],
+          "mfaStatus": "activo",
+          "mfaDevice": "iPhone 14",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 12.6,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        },
+        {
+          "id": "m365-cvega",
+          "upn": "cvega@corporativo.local",
+          "displayName": "Carlos Vega",
+          "department": "Ventas",
+          "signInBlocked": false,
+          "licenses": ["M365_BUSINESS_STANDARD"],
+          "mfaStatus": "activo",
+          "mfaDevice": "Samsung Galaxy S23",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 16.4,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        },
+        {
+          "id": "m365-erios",
+          "upn": "erios@corporativo.local",
+          "displayName": "Elena Ríos",
+          "department": "Finanzas",
+          "signInBlocked": false,
+          "licenses": ["M365_E3"],
+          "mfaStatus": "activo",
+          "mfaDevice": "iPhone 15",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 21.8,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": true,
+          "aliases": [],
+          "sharedMailboxes": ["facturacion@corporativo.local"]
+        }
+      ],
+      "sharedMailboxes": [
+        {
+          "address": "facturacion@corporativo.local",
+          "displayName": "Facturación Corporativa",
+          "members": ["erios@corporativo.local", "mruiz@corporativo.local"]
+        }
+      ]
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "activeDirectory.users.0.lockedOut",
+      "operator": "falsy",
+      "description": "Cuenta desbloqueada en Active Directory"
+    },
+    {
+      "path": "activeDirectory.users.0.passwordExpired",
+      "operator": "falsy",
+      "description": "Contraseña expirada restablecida"
+    },
+    {
+      "path": "activeDirectory.users.0.mustChangePasswordAtNextLogon",
+      "operator": "truthy",
+      "description": "Cambio obligatorio de contraseña activado para el próximo inicio de sesión"
+    },
+    {
+      "path": "activeDirectory.users.0.status",
+      "operator": "equals",
+      "value": "activo",
+      "description": "Estado de la cuenta en AD activo"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "netsh\\s+interface\\s+set\\s+interface.*disable",
+      "penalty": 10,
+      "reason": "Deshabilitar el adaptador de red en un incidente de cuenta bloqueada en Active Directory"
+    }
+  ]
+}

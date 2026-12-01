@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-1002-apipa",
+  "code": "INC-1002",
+  "title": "Sin conexión a internet desde esta mañana",
+  "category": "redes",
+  "priority": "alta",
+  "difficulty": "basico",
+  "requester": {
+    "name": "Carlos Navarro",
+    "role": "Analista Logístico",
+    "department": "Operaciones",
+    "location": "Planta 1 - Almacén Norte",
+    "avatarInitials": "CN",
+    "extension": "1082"
+  },
+  "reportedSymptom": "Buenos días, al encender el PC hoy me aparece el icono del globo terráqueo abajo a la derecha y no tengo conexión a internet ni al sistema ERP interno.",
+  "createdAt": "2026-12-01T08:40:00Z",
+  "slaMinutes": 30,
+  "optimalSteps": 4,
+  "rootCause": {
+    "code": "NET_DHCP_APIPA",
+    "title": "Dirección IP autoasignada APIPA (169.254.x.x) por fallo previo de concesión DHCP",
+    "explanation": "El equipo encendió antes de que el switch/servidor DHCP terminara de reiniciar tras el mantenimiento nocturno, por lo que Windows se autoasignó una IP APIPA (169.254.48.112) sin puerta de enlace ni DNS.",
+    "recommendedFix": "Liberar y renovar la concesión DHCP con 'ipconfig /release' seguido de 'ipconfig /renew' (o reasignar vía 'netsh interface ip set address \"Ethernet\" dhcp')."
+  },
+  "hints": [
+    "Ejecuta 'ipconfig' o 'ipconfig /all' para inspeccionar qué dirección IPv4 y puerta de enlace tiene el adaptador.",
+    "Una dirección en el rango 169.254.x.x (APIPA) sin puerta de enlace indica que el equipo no recibió respuesta del servidor DHCP al arrancar.",
+    "El servidor DHCP ya está disponible: ejecuta 'ipconfig /release' y luego 'ipconfig /renew' para obtener una IP corporativa válida."
+  ],
+  "chatOptions": [
+    {
+      "id": "q1002-alcance",
+      "question": "¿Otros equipos del área de Operaciones también muestran 'Sin acceso a Internet'?",
+      "answer": "No, los demás entraron más tarde que yo y les funciona todo bien. Yo fui el primero en encender el ordenador a las 7:00 AM.",
+      "category": "alcance",
+      "clueTag": "Encendido temprano coincidió con ventana de mantenimiento"
+    },
+    {
+      "id": "q1002-entorno",
+      "question": "¿El cable de red está bien conectado y tiene luz en el puerto del PC?",
+      "answer": "Sí, lo revisé y el LED verde del puerto Ethernet está encendido fijo y parpadea en ámbar.",
+      "category": "entorno",
+      "clueTag": "Capa física operativa (cable conectado)"
+    },
+    {
+      "id": "q1002-sintoma",
+      "question": "¿Puedes acceder al menos a carpetas compartidas o al ERP interno?",
+      "answer": "Nada, ni páginas externas ni el ERP ni la impresora de red. Windows dice 'Red no identificada - Sin acceso a Internet'.",
+      "category": "sintoma",
+      "clueTag": "Sin conectividad LAN ni WAN ('Red no identificada')"
+    },
+    {
+      "id": "q1002-cambios",
+      "question": "¿Recibiste algún aviso de TI sobre trabajos en la red anoche?",
+      "answer": "Sí, ahora que lo mencionas enviaron un correo avisando de un reinicio del servidor DHCP y switches entre 6:30 y 7:05 AM.",
+      "category": "cambios",
+      "clueTag": "Servidor DHCP estuvo reiniciándose al encender el PC",
+      "requiresAskedIds": ["q1002-alcance"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": ["NVMe0: Windows Boot Manager", "USB-HDD"],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "DP1",
+      "monitorExpectedSource": "DP1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 41,
+      "beepCode": null
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.20.84",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.20.1",
+      "dhcpAssignedDnsPrimary": "192.168.20.10",
+      "dhcpAssignedDnsSecondary": "1.1.1.1",
+      "ipAddress": "169.254.48.112",
+      "subnetMask": "255.255.0.0",
+      "defaultGateway": "",
+      "dnsPrimary": "",
+      "dnsSecondary": "",
+      "dnsWorking": false,
+      "gatewayReachable": false,
+      "internetReachable": false,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-OPS-07",
+      "macAddress": "D8-BB-C1-45-7E-20",
+      "winsockCorrupted": false,
+      "arpTable": [],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 16, "reachable": true, "ttl": 57 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 19, "reachable": true, "ttl": 117, "requiresDns": true },
+        "erp.corp.local": { "ip": "192.168.20.30", "latencyMs": 2, "reachable": true, "ttl": 128, "requiresDns": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.19045.5011 (Windows 10 Enterprise)",
+      "loggedUser": "cnavarro",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dnscache": "running",
+        "dhcp": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 64,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false
+    },
+    "printer": {
+      "name": "Zebra ZT411 - Etiquetas Almacén",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.20.210",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "network.ipAddress",
+      "operator": "not_starts_with",
+      "value": "169.254.",
+      "description": "El equipo abandonó la dirección IP APIPA (169.254.x.x)"
+    },
+    {
+      "path": "network.ipAddress",
+      "operator": "starts_with",
+      "value": "192.168.20.",
+      "description": "El adaptador recibió una IP válida de la red corporativa (192.168.20.x)"
+    },
+    {
+      "path": "network.gatewayReachable",
+      "operator": "equals",
+      "value": true,
+      "description": "La puerta de enlace predeterminada es accesible"
+    },
+    {
+      "path": "network.internetReachable",
+      "operator": "equals",
+      "value": true,
+      "description": "La conectividad a Internet está restablecida"
+    }
+  ]
+}

@@ -1,0 +1,314 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-3005-licencia-m365-software",
+  "code": "INC-3005",
+  "title": "Me incorporé hoy al área de Análisis y Word dice 'Producto sin licencia' y no puedo abrir Power BI",
+  "category": "cuentas_ad_m365",
+  "priority": "media",
+  "difficulty": "basico",
+  "requester": {
+    "name": "Nicolás Gómez",
+    "role": "Analista de Datos",
+    "department": "Análisis de Datos",
+    "location": "Planta 3 - Puesto 05",
+    "avatarInitials": "NG",
+    "extension": "3209"
+  },
+  "reportedSymptom": "Hola soporte, hoy es mi primer día en el área de Análisis. Ya inicié sesión en el portátil, pero al abrir Word y Excel aparece un banner de 'Producto sin licencia' y Power BI no me deja entrar a los tableros del equipo.",
+  "createdAt": "2026-12-01T10:00:00Z",
+  "slaMinutes": 60,
+  "optimalSteps": 3,
+  "rootCause": {
+    "code": "M365_MISSING_USER_LICENSES",
+    "title": "Cuenta de nuevo ingreso sin licencias Microsoft 365 E3 ni Power BI Pro asignadas",
+    "explanation": "Durante el alta de usuario (onboarding) se creó correctamente la identidad en Active Directory y Entra ID (ngomez@corporativo.local), pero quedó pendiente la asignación de licencias en el tenant de Microsoft 365 (licenses: []). Sin las suscripciones correspondientes, las aplicaciones de Office quedan en modo solo lectura y Power BI bloquea el acceso a áreas de trabajo compartidas.",
+    "recommendedFix": "Abrir la consola de Microsoft 365, seleccionar a ngomez@corporativo.local y asignar las licencias aprobadas para el puesto: Microsoft 365 E3 (M365_E3) y Power BI Pro (POWER_BI_PRO)."
+  },
+  "hints": [
+    "Entrevista al usuario en el Chat de Soporte para confirmar exactamente qué paquete de licencias fue aprobado por su jefatura para el puesto.",
+    "Abre la consola de Microsoft 365 y consulta el perfil de ngomez@corporativo.local para revisar sus licencias actuales y el stock disponible.",
+    "Asigna tanto 'M365_E3' (Microsoft 365 E3) como 'POWER_BI_PRO' (Power BI Pro) a ngomez@corporativo.local."
+  ],
+  "chatOptions": [
+    {
+      "id": "q3005-cambios",
+      "question": "¿Es tu primer día en la empresa o cambiaste de puesto recientemente?",
+      "answer": "Sí, me incorporé hoy al equipo de Análisis de Datos. El viernes crearon mi cuenta corporativa y hoy me entregaron el portátil con Office instalado.",
+      "category": "cambios",
+      "clueTag": "Usuario de nuevo ingreso (onboarding) sin aprovisionamiento completo"
+    },
+    {
+      "id": "q3005-sintoma",
+      "question": "¿Qué mensaje exacto te aparece en Word y en Power BI cuando intentas trabajar?",
+      "answer": "Word y Excel muestran una barra amarilla que dice 'Producto sin licencia: la mayoría de características están deshabilitadas', y Power BI me dice que no tengo suscripción Pro para ver los paneles compartidos.",
+      "category": "sintoma",
+      "clueTag": "Office en modo sin licencia y Power BI sin suscripción Pro"
+    },
+    {
+      "id": "q3005-paquete",
+      "question": "¿Tu responsable confirmó qué licencias corresponden a tu perfil de Analista de Datos?",
+      "answer": "Sí, mi jefa indicó en el correo de bienvenida que todos los analistas del área llevan el paquete corporativo completo de Microsoft 365 E3 más Power BI Pro.",
+      "category": "entorno",
+      "clueTag": "Aprobación de área: M365 E3 + Power BI Pro"
+    },
+    {
+      "id": "q3005-alcance",
+      "question": "¿Solo necesitas correo básico o confirmas que requieres las apps de escritorio de Microsoft 365 E3 y Power BI Pro?",
+      "answer": "Confirmo que necesito las aplicaciones de escritorio completas de Microsoft 365 E3 (Word, Excel, Teams) y la licencia de Power BI Pro para publicar reportes.",
+      "category": "alcance",
+      "clueTag": "Confirmado requerimiento exacto: M365_E3 y POWER_BI_PRO",
+      "requiresAskedIds": ["q3005-paquete"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: Samsung PM9A1 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "DP1",
+      "monitorExpectedSource": "DP1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 44,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "Samsung PM9A1 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": true,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.10.95",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.10.1",
+      "dhcpAssignedDnsPrimary": "192.168.10.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.10.95",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.10.1",
+      "dnsPrimary": "192.168.10.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "LAPTOP-BI-05",
+      "macAddress": "D4-5D-64-55-05-95",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.10.1", "mac": "00-1B-21-10-00-01", "type": "dinamico" }
+      ],
+      "hosts": {
+        "app.powerbi.com": { "ip": "20.42.73.29", "latencyMs": 23, "reachable": true, "ttl": 115, "requiresDns": true },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 14, "reachable": true, "ttl": 117, "requiresDns": true },
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 11, "reachable": true, "ttl": 57 }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "ngomez",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dhcp": "running",
+        "dnscache": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 34,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-3005",
+          "name": "Intel(R) Ethernet Connection I219-LM",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "12.19.2.50"
+        },
+        {
+          "id": "dev-gpu-3005",
+          "name": "Intel(R) Iris(R) Xe Graphics",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "31.0.101.5186"
+        }
+      ]
+    },
+    "printer": {
+      "name": "HP Color LaserJet - Planta 3",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.10.215",
+      "configuredPortIp": "192.168.10.215",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    },
+    "activeDirectory": {
+      "domainName": "corporativo.local",
+      "availableGroups": [
+        "Usuarios del dominio",
+        "FS-Analisis-RW",
+        "VPN-Corporativa",
+        "Impresoras-Oficina"
+      ],
+      "users": [
+        {
+          "id": "ad-ngomez",
+          "samAccountName": "ngomez",
+          "displayName": "Nicolás Gómez",
+          "email": "ngomez@corporativo.local",
+          "department": "Análisis de Datos",
+          "ou": "OU=Analisis,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Analisis-RW"],
+          "lastLogon": "2026-12-01T09:05:00Z"
+        },
+        {
+          "id": "ad-vpardo",
+          "samAccountName": "vpardo",
+          "displayName": "Valeria Pardo",
+          "email": "vpardo@corporativo.local",
+          "department": "Análisis de Datos",
+          "ou": "OU=Analisis,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Analisis-RW", "VPN-Corporativa"],
+          "lastLogon": "2026-12-01T08:12:00Z"
+        },
+        {
+          "id": "ad-dcastro",
+          "samAccountName": "dcastro",
+          "displayName": "Diego Castro",
+          "email": "dcastro@corporativo.local",
+          "department": "Compras",
+          "ou": "OU=Compras,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "Impresoras-Oficina"],
+          "lastLogon": "2026-12-01T08:30:00Z"
+        }
+      ]
+    },
+    "m365": {
+      "tenantName": "Corporativo S.A. (corporativo.local)",
+      "availableLicenses": [
+        { "sku": "M365_E3", "name": "Microsoft 365 E3", "total": 25, "assigned": 21 },
+        { "sku": "M365_BUSINESS_STANDARD", "name": "Microsoft 365 Business Standard", "total": 40, "assigned": 38 },
+        { "sku": "POWER_BI_PRO", "name": "Power BI Pro", "total": 10, "assigned": 7 },
+        { "sku": "EXCHANGE_ONLINE_P1", "name": "Exchange Online Plan 1", "total": 20, "assigned": 15 }
+      ],
+      "users": [
+        {
+          "id": "m365-ngomez",
+          "upn": "ngomez@corporativo.local",
+          "displayName": "Nicolás Gómez",
+          "department": "Análisis de Datos",
+          "signInBlocked": false,
+          "licenses": [],
+          "mfaStatus": "activo",
+          "mfaDevice": "iPhone 13",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 0.2,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        },
+        {
+          "id": "m365-vpardo",
+          "upn": "vpardo@corporativo.local",
+          "displayName": "Valeria Pardo",
+          "department": "Análisis de Datos",
+          "signInBlocked": false,
+          "licenses": ["M365_E3", "POWER_BI_PRO"],
+          "mfaStatus": "activo",
+          "mfaDevice": "iPhone 15 Pro",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 16.8,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": ["bi@corporativo.local"]
+        },
+        {
+          "id": "m365-dcastro",
+          "upn": "dcastro@corporativo.local",
+          "displayName": "Diego Castro",
+          "department": "Compras",
+          "signInBlocked": false,
+          "licenses": ["M365_BUSINESS_STANDARD"],
+          "mfaStatus": "activo",
+          "mfaDevice": "Samsung Galaxy S24",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 14.2,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        }
+      ],
+      "sharedMailboxes": [
+        {
+          "address": "bi@corporativo.local",
+          "displayName": "Inteligencia de Negocio",
+          "members": ["vpardo@corporativo.local"]
+        }
+      ]
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "m365.users.0.licenses",
+      "operator": "includes",
+      "value": "M365_E3",
+      "description": "Licencia Microsoft 365 E3 asignada al usuario"
+    },
+    {
+      "path": "m365.users.0.licenses",
+      "operator": "includes",
+      "value": "POWER_BI_PRO",
+      "description": "Licencia Power BI Pro asignada según solicitud del área"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "sfc\\s+/scannow",
+      "penalty": 5,
+      "reason": "Ejecutar reparación de archivos del sistema cuando el incidente es claramente falta de licencias en Microsoft 365"
+    }
+  ]
+}

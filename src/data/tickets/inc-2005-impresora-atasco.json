@@ -1,0 +1,196 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-2005-impresora-atasco",
+  "code": "INC-2005",
+  "title": "Envío facturas a imprimir pero no sale ningún documento",
+  "category": "impresoras",
+  "priority": "media",
+  "difficulty": "basico",
+  "requester": {
+    "name": "Carmen Delgado",
+    "role": "Asistente Administrativa",
+    "department": "Administración",
+    "location": "Planta 1 - Oficina 112",
+    "avatarInitials": "CD",
+    "extension": "1124"
+  },
+  "reportedSymptom": "Buenos días, estoy enviando unas facturas a la impresora de mi escritorio pero no imprime nada. Ya le di a imprimir cuatro veces pensando que no había hecho clic bien y sigue sin salir ninguna hoja.",
+  "createdAt": "2026-12-01T11:50:00Z",
+  "slaMinutes": 30,
+  "optimalSteps": 3,
+  "rootCause": {
+    "code": "PRN_PAPER_JAM_AND_OFFLINE_MODE",
+    "title": "Atasco físico de papel en bandeja y modo 'Usar impresora sin conexión' activado",
+    "explanation": "Una hoja arrugada provocó un atasco físico en la impresora USB Brother HL-L2350. Además, mientras la usuaria intentaba destrabar la impresión desde Windows, activó accidentalmente la opción 'Usar impresora sin conexión' (offlineMode) y acumuló 4 trabajos duplicados en la cola.",
+    "recommendedFix": "Retirar el papel atascado desde el Banco de Hardware, desactivar el modo 'Usar impresora sin conexión' en el Panel de Control de Windows y vaciar la cola de 4 trabajos pendientes."
+  },
+  "hints": [
+    "Pregunta a la usuaria si hay luces de alerta en la impresora física y si modificó alguna opción en Windows.",
+    "Abre la pestaña 'Banco Hardware' para verificar el estado físico de la impresora USB y retirar cualquier atasco de papel.",
+    "En la pestaña 'Panel de Control', desactiva 'Usar impresora sin conexión' y vacía la cola de documentos pendientes."
+  ],
+  "chatOptions": [
+    {
+      "id": "q2005-entorno",
+      "question": "¿La impresora física tiene alguna luz parpadeando o alguna hoja detenida en la bandeja?",
+      "answer": "Sí, ahora que me fijo tiene una luz naranja parpadeando en el frente y asoma una esquina de hoja arrugada a medio camino.",
+      "category": "entorno",
+      "clueTag": "Luz de error naranja y papel atascado en bandeja"
+    },
+    {
+      "id": "q2005-cambios",
+      "question": "¿Tocaste alguna opción en la ventana de impresoras de Windows cuando viste que no salía nada?",
+      "answer": "Hice clic derecho sobre el icono de la impresora en Windows y marqué algo que decía 'Usar impresora sin conexión' pensando que así se reiniciaba.",
+      "category": "cambios",
+      "clueTag": "Modo 'Usar impresora sin conexión' activado en Windows"
+    },
+    {
+      "id": "q2005-alcance",
+      "question": "¿Esta impresora está compartida en red o conectada directamente a tu PC?",
+      "answer": "Está conectada por cable USB directamente a mi equipo, la uso únicamente yo en mi escritorio.",
+      "category": "alcance",
+      "clueTag": "Impresora local conectada por USB"
+    },
+    {
+      "id": "q2005-cola",
+      "question": "¿Necesitas que salgan las 4 copias pendientes cuando la reparemos o prefieres que limpiemos la cola?",
+      "answer": "Por favor borra las 4 que quedaron en cola porque mandé la misma factura repetida; en cuanto quede lista la vuelvo a enviar una sola vez.",
+      "category": "sintoma",
+      "clueTag": "4 trabajos duplicados en cola pendientes de cancelar",
+      "requiresAskedIds": ["q2005-cambios"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: Kingston NV2 500GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 43,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "Kingston NV2 NVMe 500GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.20.34",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.20.1",
+      "dhcpAssignedDnsPrimary": "192.168.20.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.20.34",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.20.1",
+      "dnsPrimary": "192.168.20.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-ADM-12",
+      "macAddress": "60-45-CB-20-34-1C",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.20.1", "mac": "00-1B-21-20-00-01", "type": "dinamico" }
+      ],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 15, "reachable": true, "ttl": 57 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 18, "reachable": true, "ttl": 117, "requiresDns": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "cdelgado",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dhcp": "running",
+        "dnscache": "running"
+      },
+      "diskUsagePercent": 54,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-2005",
+          "name": "Realtek PCIe GbE Family Controller",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "10.68.815.2025"
+        },
+        {
+          "id": "dev-prn-2005",
+          "name": "Brother HL-L2350 Series (USB001)",
+          "category": "Impresoras",
+          "status": "ok",
+          "driverVersion": "1.14.0.0"
+        },
+        {
+          "id": "dev-usb-2005",
+          "name": "Compatibilidad con impresoras USB",
+          "category": "USB",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        },
+        {
+          "id": "dev-ssd-2005",
+          "name": "Kingston NV2 500GB NVMe",
+          "category": "Almacenamiento",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        }
+      ]
+    },
+    "printer": {
+      "name": "Brother HL-L2350 USB — Administración",
+      "connected": true,
+      "connectionType": "usb",
+      "paperJam": true,
+      "tonerEmpty": false,
+      "offlineMode": true,
+      "queueCount": 4
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "printer.paperJam",
+      "operator": "falsy",
+      "description": "Atasco físico de papel retirado en el Banco de Hardware"
+    },
+    {
+      "path": "printer.offlineMode",
+      "operator": "falsy",
+      "description": "Modo 'Usar impresora sin conexión' desactivado en Windows"
+    },
+    {
+      "path": "printer.queueCount",
+      "operator": "equals",
+      "value": 0,
+      "description": "Documentos pendientes liberados de la cola de impresión"
+    }
+  ]
+}

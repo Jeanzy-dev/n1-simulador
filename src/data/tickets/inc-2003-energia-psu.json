@@ -1,0 +1,194 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-2003-energia-psu",
+  "code": "INC-2003",
+  "title": "El equipo de recepción no enciende absolutamente nada",
+  "category": "hardware",
+  "priority": "critica",
+  "difficulty": "basico",
+  "requester": {
+    "name": "Daniela Morales",
+    "role": "Recepcionista Principal",
+    "department": "Recepción y Atención",
+    "location": "Planta Baja - Mostrador Central",
+    "avatarInitials": "DM",
+    "extension": "1000"
+  },
+  "reportedSymptom": "¡Urgente por favor! Al abrir recepción hoy presioné el botón de encendido del computador pero no hace absolutamente nada: no prende ninguna luz, no giran los ventiladores ni emite sonido. Tengo visitas esperando para registrarse.",
+  "createdAt": "2026-12-01T11:30:00Z",
+  "slaMinutes": 20,
+  "optimalSteps": 3,
+  "rootCause": {
+    "code": "HW_POWER_CHAIN_DISCONNECTED_PSU_OFF",
+    "title": "Cable de alimentación desconectado e interruptor trasero de la fuente de poder (PSU) apagado",
+    "explanation": "Durante trabajos nocturnos bajo el mostrador de recepción, el cable de alimentación C13 se soltó de la fuente de poder y el interruptor físico trasero de la PSU quedó en posición de apagado (OFF / O). Sin suministro eléctrico hacia la placa base, el botón frontal no producía respuesta.",
+    "recommendedFix": "Verificar energía en la toma de pared, conectar firmemente el cable de poder en la PSU, encender el interruptor trasero de la fuente (ON / I) y presionar el botón de encendido del equipo."
+  },
+  "hints": [
+    "Cuando un equipo está completamente muerto (sin luces ni ventiladores), sigue siempre la cadena de energía desde el enchufe hasta el botón frontal.",
+    "Abre la pestaña 'Banco Hardware' y verifica el estado de la toma eléctrica, el cable de alimentación y el interruptor trasero de la fuente de poder (PSU).",
+    "Conecta el cable de alimentación, coloca el interruptor de la PSU en ON y presiona el botón de encendido."
+  ],
+  "chatOptions": [
+    {
+      "id": "q2003-entorno",
+      "question": "¿El monitor, el teléfono o los demás aparatos conectados a la misma regleta tienen energía?",
+      "answer": "Sí, el monitor tiene su luz encendida y el teléfono de recepción funciona sin problema en la misma toma de corriente.",
+      "category": "entorno",
+      "clueTag": "Toma eléctrica y regleta con corriente operativa"
+    },
+    {
+      "id": "q2003-sintoma",
+      "question": "Al presionar el botón frontal, ¿parpadea algún LED o intenta girar algún ventilador aunque sea un segundo?",
+      "answer": "Nada en absoluto. Está completamente muerto, sin luces, sin ventiladores y sin ningún pitido.",
+      "category": "sintoma",
+      "clueTag": "Ausencia total de alimentación en el PC"
+    },
+    {
+      "id": "q2003-cambios",
+      "question": "¿Alguien intervino el mostrador o los cables después de tu turno de ayer?",
+      "answer": "Sí, el equipo de mantenimiento estuvo anoche ordenando cables debajo del mostrador para instalar un escáner de credenciales.",
+      "category": "cambios",
+      "clueTag": "Manipulación de cables bajo el mostrador anoche"
+    },
+    {
+      "id": "q2003-trasera",
+      "question": "¿Puedes asomarte a la parte trasera del gabinete y revisar si el cable negro grueso está bien conectado?",
+      "answer": "Ahora que lo veo, hay un cable negro grueso colgando suelto atrás de la torre y la pequeña llave negra de atrás parece estar en la posición 'O'.",
+      "category": "entorno",
+      "clueTag": "Cable de poder desconectado e interruptor PSU en OFF",
+      "requiresAskedIds": ["q2003-cambios"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": false,
+      "powerCableConnected": false,
+      "powerButtonConnected": true,
+      "isPoweredOn": false,
+      "biosBootOrder": [
+        "NVMe SSD: Crucial P3 500GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "DP1",
+      "monitorExpectedSource": "DP1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": false,
+      "cpuTempC": 24,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "Crucial P3 NVMe 500GB",
+      "usbConnected": false,
+      "caseFanSpinning": false,
+      "videoSignalOk": false
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.5.12",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.5.1",
+      "dhcpAssignedDnsPrimary": "192.168.5.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.5.12",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.5.1",
+      "dnsPrimary": "192.168.5.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-RECEP-01",
+      "macAddress": "A8-A1-59-05-12-3B",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.5.1", "mac": "00-1B-21-05-00-01", "type": "dinamico" }
+      ],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 13, "reachable": true, "ttl": 57 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 16, "reachable": true, "ttl": 117, "requiresDns": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "dmorales",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dnscache": "running",
+        "dhcp": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 39,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-2003",
+          "name": "Realtek PCIe GbE Family Controller",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "10.68.815.2025"
+        },
+        {
+          "id": "dev-gpu-2003",
+          "name": "NVIDIA Quadro T400",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "551.86"
+        },
+        {
+          "id": "dev-ssd-2003",
+          "name": "Crucial P3 500GB NVMe",
+          "category": "Almacenamiento",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        }
+      ]
+    },
+    "printer": {
+      "name": "Zebra ZD421 Etiquetas - Recepción",
+      "connected": true,
+      "connectionType": "usb",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "power.powerCableConnected",
+      "operator": "truthy",
+      "description": "Cable de alimentación conectado firmemente a la fuente"
+    },
+    {
+      "path": "power.psuSwitchOn",
+      "operator": "truthy",
+      "description": "Interruptor trasero de la fuente de poder en ON"
+    },
+    {
+      "path": "power.isPoweredOn",
+      "operator": "truthy",
+      "description": "Equipo encendido correctamente"
+    },
+    {
+      "path": "hardware.videoSignalOk",
+      "operator": "truthy",
+      "description": "Señal de video operativa en pantalla"
+    }
+  ]
+}

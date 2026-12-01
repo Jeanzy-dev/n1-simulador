@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-2004-impresora-wifi-cola",
+  "code": "INC-2004",
+  "title": "La impresora WiFi de Ventas dejó de imprimir pedidos",
+  "category": "impresoras",
+  "priority": "alta",
+  "difficulty": "intermedio",
+  "requester": {
+    "name": "Javier Ortega",
+    "role": "Supervisor de Ventas",
+    "department": "Ventas Corporativas",
+    "location": "Planta 2 - Sala de Ventas",
+    "avatarInitials": "JO",
+    "extension": "2105"
+  },
+  "reportedSymptom": "Buenos días, desde hoy temprano intento imprimir los pedidos de clientes en la impresora WiFi de Ventas pero no sale ninguna hoja. La impresora está encendida, tiene papel y tóner, pero los documentos se quedan pegados en Windows.",
+  "createdAt": "2026-12-01T11:40:00Z",
+  "slaMinutes": 45,
+  "optimalSteps": 4,
+  "rootCause": {
+    "code": "PRN_WIFI_IP_CHANGED_SPOOLER_STUCK",
+    "title": "Cambio de dirección IP dinámica en la impresora WiFi y servicio Print Spooler bloqueado",
+    "explanation": "Tras el reinicio matutino del router WiFi de Planta 2, la impresora HP LaserJet Pro obtuvo una nueva IP por DHCP (192.168.10.145), mientras que el puerto TCP/IP configurado en Windows seguía apuntando a la antigua dirección 192.168.10.118. Los 6 trabajos acumulados sin respuesta dejaron bloqueado ('stuck') el servicio Cola de impresión (Print Spooler).",
+    "recommendedFix": "Confirmar la IP actual de la impresora (192.168.10.145) en su hoja de configuración de red, actualizar el puerto TCP/IP en el Panel de Control de Windows, reiniciar el servicio 'spooler' y vaciar la cola de impresión."
+  },
+  "hints": [
+    "Pregunta al usuario si ocurrió algún reinicio de red y pídele imprimir la hoja de configuración de red desde la propia impresora para conocer su IP real.",
+    "Revisa en 'Panel de Control' tanto el puerto TCP/IP configurado para la impresora (192.168.10.118) como el estado del servicio 'spooler' (bloqueado).",
+    "Actualiza el puerto TCP/IP de la impresora a 192.168.10.145, reinicia el servicio Cola de impresión (spooler) y limpia los trabajos atascados en la cola."
+  ],
+  "chatOptions": [
+    {
+      "id": "q2004-cambios",
+      "question": "¿Hubo algún corte eléctrico o reinicio del router WiFi en la Planta 2 recientemente?",
+      "answer": "Sí, a primera hora de la mañana reiniciaron el router WiFi de Ventas porque estaba lento, y justo después empezó a fallar la impresora.",
+      "category": "cambios",
+      "clueTag": "Reinicio reciente del router WiFi en Ventas"
+    },
+    {
+      "id": "q2004-alcance",
+      "question": "¿La pantalla de la impresora muestra algún aviso de atasco de papel, tóner agotado o desconexión WiFi?",
+      "answer": "No, en la pantallita dice 'Lista' sin errores, tiene el icono WiFi azul fijo y la bandeja llena de papel.",
+      "category": "entorno",
+      "clueTag": "Impresora física operativa y conectada al WiFi"
+    },
+    {
+      "id": "q2004-cola",
+      "question": "¿Qué ocurre cuando abres la cola de impresión en Windows?",
+      "answer": "Aparecen 6 pedidos atascados con estado 'Error - Imprimiendo' y cuando intento cancelarlos la ventana se queda colgada y no los borra.",
+      "category": "sintoma",
+      "clueTag": "6 trabajos atascados y cola de impresión bloqueada"
+    },
+    {
+      "id": "q2004-hoja-red",
+      "question": "¿Puedes imprimir una hoja de configuración de red desde el panel físico de la impresora y leerme su dirección IP?",
+      "answer": "Listo, acabo de imprimir el informe de red. Aquí figura: Dirección IPv4 actual 192.168.10.145, puerta de enlace 192.168.10.1.",
+      "category": "entorno",
+      "clueTag": "IP actual de la impresora: 192.168.10.145",
+      "requiresAskedIds": ["q2004-alcance"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: Samsung 980 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 44,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "Samsung 980 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.10.45",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.10.1",
+      "dhcpAssignedDnsPrimary": "192.168.10.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.10.45",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.10.1",
+      "dnsPrimary": "192.168.10.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-VENTAS-05",
+      "macAddress": "4C-CC-6A-10-45-A2",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.10.1", "mac": "00-1B-21-10-00-01", "type": "dinamico" },
+        { "ip": "192.168.10.145", "mac": "B4-99-BA-10-14-50", "type": "dinamico" }
+      ],
+      "hosts": {
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 14, "reachable": true, "ttl": 57 },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 18, "reachable": true, "ttl": 117, "requiresDns": true },
+        "192.168.10.145": { "ip": "192.168.10.145", "latencyMs": 4, "reachable": true, "ttl": 64 },
+        "192.168.10.118": { "ip": "192.168.10.118", "latencyMs": 0, "reachable": false }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "jortega",
+      "domain": "CORP",
+      "services": {
+        "spooler": "stuck",
+        "dhcp": "running",
+        "dnscache": "running"
+      },
+      "diskUsagePercent": 61,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-2004",
+          "name": "Intel(R) Ethernet Connection I219-V",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "12.19.2.45"
+        },
+        {
+          "id": "dev-prn-2004",
+          "name": "HP LaserJet Pro WiFi — Ventas (WSD/TCP-IP)",
+          "category": "Impresoras",
+          "status": "ok",
+          "driverVersion": "61.262.1.25354"
+        },
+        {
+          "id": "dev-gpu-2004",
+          "name": "Intel(R) UHD Graphics 770",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "31.0.101.5186"
+        },
+        {
+          "id": "dev-ssd-2004",
+          "name": "Samsung SSD 980 512GB NVMe",
+          "category": "Almacenamiento",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        }
+      ]
+    },
+    "printer": {
+      "name": "HP LaserJet Pro WiFi — Ventas",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.10.145",
+      "configuredPortIp": "192.168.10.118",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 6
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "printer.configuredPortIp",
+      "operator": "equals",
+      "value": "192.168.10.145",
+      "description": "Puerto TCP/IP en Windows actualizado a la IP actual de la impresora (192.168.10.145)"
+    },
+    {
+      "path": "os.services.spooler",
+      "operator": "equals",
+      "value": "running",
+      "description": "Servicio Cola de impresión (Print Spooler) en ejecución normal"
+    },
+    {
+      "path": "printer.queueCount",
+      "operator": "equals",
+      "value": 0,
+      "description": "Cola de impresión desbloqueada y sin trabajos atascados"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "net\\s+stop\\s+(dhcp|dnscache)",
+      "penalty": 10,
+      "reason": "Detener servicios críticos de red que funcionaban correctamente"
+    }
+  ]
+}

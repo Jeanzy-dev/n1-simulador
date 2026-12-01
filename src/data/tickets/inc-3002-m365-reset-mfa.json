@@ -1,0 +1,312 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-3002-m365-reset-mfa",
+  "code": "INC-3002",
+  "title": "Cambié de celular ayer y hoy no puedo entrar al correo ni a Microsoft Teams",
+  "category": "cuentas_ad_m365",
+  "priority": "alta",
+  "difficulty": "basico",
+  "requester": {
+    "name": "Diego Castro",
+    "role": "Analista de Compras",
+    "department": "Compras",
+    "location": "Planta 1 - Puesto 08",
+    "avatarInitials": "DC",
+    "extension": "1142"
+  },
+  "reportedSymptom": "Buenos días equipo, ayer cambié de teléfono celular y desde hoy por la mañana no logro entrar ni a mi correo de Outlook ni a Microsoft Teams. Me quedé trabado al iniciar sesión.",
+  "createdAt": "2026-12-01T08:40:00Z",
+  "slaMinutes": 30,
+  "optimalSteps": 2,
+  "rootCause": {
+    "code": "M365_MFA_DEVICE_LOST_NEEDS_RESET",
+    "title": "Método MFA vinculado al dispositivo móvil anterior en Entra ID / Microsoft 365",
+    "explanation": "La autenticación multifactor (MFA) del usuario dcastro@corporativo.local seguía asociada a su teléfono anterior (Samsung Galaxy S21). Al no disponer de ese dispositivo ni de un método secundario, no puede aprobar el desafío de Microsoft Authenticator.",
+    "recommendedFix": "Ingresar a la consola de Microsoft 365 / Entra ID, localizar al usuario dcastro@corporativo.local y ejecutar la acción de restablecer MFA (exigir nuevo registro de métodos de autenticación)."
+  },
+  "hints": [
+    "Pregunta al usuario en el chat exactamente en qué pantalla se detiene el inicio de sesión y qué pasó con su teléfono anterior.",
+    "El inicio de sesión en Windows funciona correctamente; el bloqueo ocurre únicamente en el segundo factor de Microsoft 365.",
+    "Abre la consola de Microsoft 365 / Entra ID, busca a dcastro@corporativo.local y ejecuta 'Restablecer MFA / Requerir nuevo registro'."
+  ],
+  "chatOptions": [
+    {
+      "id": "q3002-sintoma",
+      "question": "¿Acepta tu contraseña al entrar a Outlook o Teams, o en qué paso exacto te detienes?",
+      "answer": "La contraseña la acepta sin problema, pero enseguida me muestra un número en pantalla y me pide aprobarlo en Microsoft Authenticator, y esa notificación nunca llega a mi celular nuevo.",
+      "category": "sintoma",
+      "clueTag": "Contraseña válida; falla verificación en Microsoft Authenticator"
+    },
+    {
+      "id": "q3002-cambios",
+      "question": "¿Todavía conservas el teléfono anterior donde tenías configurado Authenticator?",
+      "answer": "No, ayer entregué mi Samsung Galaxy S21 anterior en parte de pago y lo borraron de fábrica en la tienda.",
+      "category": "cambios",
+      "clueTag": "Dispositivo MFA previo (Samsung Galaxy S21) ya no disponible"
+    },
+    {
+      "id": "q3002-alternativo",
+      "question": "¿Ya instalaste Microsoft Authenticator en el nuevo teléfono o tienes algún método alternativo como SMS?",
+      "answer": "Sí, ya instalé la app en el celular nuevo, pero no tengo SMS ni otro método alternativo registrado; solo necesito volver a enlazar mi cuenta con un código QR nuevo.",
+      "category": "entorno",
+      "clueTag": "Sin método MFA secundario; requiere nuevo registro QR",
+      "requiresAskedIds": ["q3002-cambios"]
+    },
+    {
+      "id": "q3002-alcance",
+      "question": "¿Pudiste iniciar sesión en tu equipo Windows esta mañana con normalidad?",
+      "answer": "Sí, en Windows entré a la primera y puedo abrir archivos locales e internet sin problema.",
+      "category": "alcance",
+      "clueTag": "Cuenta local de AD operativa; problema exclusivo en M365 MFA"
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: WD Black SN770 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 44,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "WD Black SN770 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": false,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.10.51",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.10.1",
+      "dhcpAssignedDnsPrimary": "192.168.10.10",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.10.51",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.10.1",
+      "dnsPrimary": "192.168.10.10",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "hostname": "PC-CMP-08",
+      "macAddress": "4C-ED-FB-18-9A-08",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.10.1", "mac": "00-1B-21-10-00-01", "type": "dinamico" }
+      ],
+      "hosts": {
+        "login.microsoftonline.com": { "ip": "20.190.159.4", "latencyMs": 19, "reachable": true, "ttl": 116, "requiresDns": true },
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 15, "reachable": true, "ttl": 117, "requiresDns": true },
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 12, "reachable": true, "ttl": 57 }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "dcastro",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dhcp": "running",
+        "dnscache": "running",
+        "wuauserv": "running"
+      },
+      "diskUsagePercent": 47,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-3002",
+          "name": "Realtek PCIe GbE Family Controller",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "10.68.815.2023"
+        },
+        {
+          "id": "dev-gpu-3002",
+          "name": "Intel(R) UHD Graphics 770",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "31.0.101.5186"
+        }
+      ]
+    },
+    "printer": {
+      "name": "Brother HL-L6200DW - Compras",
+      "connected": true,
+      "connectionType": "network",
+      "ipAddress": "192.168.10.208",
+      "configuredPortIp": "192.168.10.208",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    },
+    "activeDirectory": {
+      "domainName": "corporativo.local",
+      "availableGroups": [
+        "Usuarios del dominio",
+        "FS-Compras-RW",
+        "FS-Finanzas-RW",
+        "VPN-Corporativa"
+      ],
+      "users": [
+        {
+          "id": "ad-dcastro",
+          "samAccountName": "dcastro",
+          "displayName": "Diego Castro",
+          "email": "dcastro@corporativo.local",
+          "department": "Compras",
+          "ou": "OU=Compras,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Compras-RW"],
+          "lastLogon": "2026-12-01T08:04:00Z"
+        },
+        {
+          "id": "ad-lsalazar",
+          "samAccountName": "lsalazar",
+          "displayName": "Laura Salazar",
+          "email": "lsalazar@corporativo.local",
+          "department": "Compras",
+          "ou": "OU=Compras,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Compras-RW"],
+          "lastLogon": "2026-12-01T08:11:00Z"
+        },
+        {
+          "id": "ad-jnavarro",
+          "samAccountName": "jnavarro",
+          "displayName": "Jorge Navarro",
+          "email": "jnavarro@corporativo.local",
+          "department": "Operaciones",
+          "ou": "OU=Operaciones,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "VPN-Corporativa"],
+          "lastLogon": "2026-12-01T07:50:00Z"
+        }
+      ]
+    },
+    "m365": {
+      "tenantName": "Corporativo S.A. (corporativo.local)",
+      "availableLicenses": [
+        { "sku": "M365_BUSINESS_STANDARD", "name": "Microsoft 365 Business Standard", "total": 40, "assigned": 36 },
+        { "sku": "M365_E3", "name": "Microsoft 365 E3", "total": 25, "assigned": 20 },
+        { "sku": "EXCHANGE_ONLINE_P1", "name": "Exchange Online Plan 1", "total": 20, "assigned": 15 }
+      ],
+      "users": [
+        {
+          "id": "m365-dcastro",
+          "upn": "dcastro@corporativo.local",
+          "displayName": "Diego Castro",
+          "department": "Compras",
+          "signInBlocked": false,
+          "licenses": ["M365_BUSINESS_STANDARD"],
+          "mfaStatus": "activo",
+          "mfaDevice": "Samsung Galaxy S21 (Dispositivo anterior)",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 14.2,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        },
+        {
+          "id": "m365-lsalazar",
+          "upn": "lsalazar@corporativo.local",
+          "displayName": "Laura Salazar",
+          "department": "Compras",
+          "signInBlocked": false,
+          "licenses": ["M365_BUSINESS_STANDARD"],
+          "mfaStatus": "activo",
+          "mfaDevice": "iPhone 15",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 19.7,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": ["compras@corporativo.local"]
+        },
+        {
+          "id": "m365-jnavarro",
+          "upn": "jnavarro@corporativo.local",
+          "displayName": "Jorge Navarro",
+          "department": "Operaciones",
+          "signInBlocked": false,
+          "licenses": ["M365_E3"],
+          "mfaStatus": "activo",
+          "mfaDevice": "Xiaomi 13",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 8.3,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        }
+      ],
+      "sharedMailboxes": [
+        {
+          "address": "compras@corporativo.local",
+          "displayName": "Compras y Proveedores",
+          "members": ["lsalazar@corporativo.local"]
+        }
+      ]
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "m365.users.0.mfaStatus",
+      "operator": "equals",
+      "value": "requiere_registro",
+      "description": "MFA restablecido para exigir registro en el nuevo dispositivo"
+    },
+    {
+      "path": "m365.users.0.mfaResetDone",
+      "operator": "truthy",
+      "description": "Acción de reseteo MFA completada en Entra ID / M365"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "netsh\\s+winsock\\s+reset",
+      "penalty": 10,
+      "reason": "Reiniciar la pila Winsock cuando la conectividad de red funcionaba y el fallo era de MFA en M365"
+    }
+  ]
+}

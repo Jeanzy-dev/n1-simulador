@@ -1,0 +1,330 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-3008-mixto-vpn-y-grupo-ad",
+  "code": "INC-3008",
+  "title": "Trabajo desde casa hoy, tengo internet pero la VPN me rechaza y no puedo abrir el ERP",
+  "category": "redes",
+  "priority": "critica",
+  "difficulty": "avanzado",
+  "requester": {
+    "name": "Alejandro Torres",
+    "role": "Supervisor de Logística",
+    "department": "Operaciones",
+    "location": "Teletrabajo - Domicilio",
+    "avatarInitials": "AT",
+    "extension": "3410"
+  },
+  "reportedSymptom": "Urgente soporte: hoy estoy trabajando desde casa por primera vez para coordinar despachos, tengo internet normal pero el cliente VPN me rechaza cada intento y no puedo entrar al ERP corporativo.",
+  "createdAt": "2026-12-01T11:45:00Z",
+  "slaMinutes": 30,
+  "optimalSteps": 4,
+  "rootCause": {
+    "code": "MIXED_AD_VPN_GROUP_AND_VPNAGENT_STOPPED",
+    "title": "Fallo combinado: usuario sin grupo VPN-Corporativa en Active Directory y servicio local vpnagent detenido",
+    "explanation": "El acceso remoto al ERP (erp.corporativo.local) fallaba por dos causas simultáneas: por un lado, la cuenta atorres en Active Directory no pertenecía al grupo 'VPN-Corporativa' al tratarse de su primer día en teletrabajo; por otro, el servicio local de Windows 'vpnagent' se encontraba detenido, impidiendo levantar el túnel hacia vpn.corporativo.local.",
+    "recommendedFix": "1) Comprobar conectividad base con 'ping google.com' y 'sc query vpnagent'. 2) Agregar a atorres al grupo 'VPN-Corporativa' en Active Directory. 3) Iniciar el servicio 'vpnagent' (Panel de Control o 'net start vpnagent'). 4) Conectar el túnel VPN desde el Panel de Control."
+  },
+  "hints": [
+    "Confirma en Terminal con 'ping google.com', 'ping erp.corporativo.local' y 'sc query vpnagent' qué falla a nivel local.",
+    "Este es un incidente mixto: revisa tanto los Servicios de Windows ('vpnagent') en el Panel de Control como los grupos del usuario 'atorres' en Active Directory.",
+    "Agrega a 'atorres' al grupo 'VPN-Corporativa' en Active Directory, inicia el servicio 'vpnagent' en Windows y finalmente conecta el túnel VPN en el Panel de Control."
+  ],
+  "chatOptions": [
+    {
+      "id": "q3008-entorno",
+      "question": "¿Habías usado la VPN corporativa antes desde casa con tu cuenta actual?",
+      "answer": "No, normalmente trabajo presencial en el centro logístico. Hoy es mi primer día autorizado en teletrabajo.",
+      "category": "entorno",
+      "clueTag": "Primer uso remoto: posible falta de autorización VPN en AD"
+    },
+    {
+      "id": "q3008-alcance",
+      "question": "¿Tu conexión de internet en casa funciona bien para páginas externas como Google o correo?",
+      "answer": "Sí, Google y el correo cargan al instante; únicamente el ERP interno (erp.corporativo.local) es inaccesible porque la VPN no conecta.",
+      "category": "alcance",
+      "clueTag": "Internet doméstico OK; solo falla túnel VPN hacia recursos internos"
+    },
+    {
+      "id": "q3008-cliente",
+      "question": "¿Qué ocurre exactamente cuando pulsas Conectar en el cliente VPN corporativo?",
+      "answer": "Falla inmediatamente y deja un mensaje de error en rojo en la parte inferior del cliente VPN.",
+      "category": "cambios",
+      "clueTag": "Cliente VPN arroja error inmediato al intentar conectar"
+    },
+    {
+      "id": "q3008-mensaje",
+      "question": "¿Puedes leerme el mensaje literal que aparece en el cliente VPN?",
+      "answer": "Dice exactamente: 'Servicio vpnagent detenido y usuario sin autorización de grupo VPN'.",
+      "category": "sintoma",
+      "clueTag": "Doble causa confirmada: servicio vpnagent detenido + grupo VPN en AD",
+      "requiresAskedIds": ["q3008-cliente"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: SK Hynix 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 49,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "SK Hynix BC711 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": true,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.1.54",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.1.1",
+      "dhcpAssignedDnsPrimary": "192.168.1.1",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.1.54",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.1.1",
+      "dnsPrimary": "192.168.1.1",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "vpnServer": "vpn.corporativo.local",
+      "vpnError": "Servicio vpnagent detenido y usuario sin autorización de grupo VPN",
+      "hostname": "LAPTOP-OPS-14",
+      "macAddress": "74-78-27-88-54-14",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.1.1", "mac": "C0-25-E9-11-00-01", "type": "dinamico" }
+      ],
+      "hosts": {
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 15, "reachable": true, "ttl": 117, "requiresDns": true },
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 12, "reachable": true, "ttl": 57 },
+        "erp.corporativo.local": { "ip": "10.50.10.20", "latencyMs": 19, "reachable": true, "ttl": 64, "requiresDns": true, "requiresVpn": true },
+        "fileserver.corporativo.local": { "ip": "10.50.10.30", "latencyMs": 22, "reachable": true, "ttl": 64, "requiresDns": true, "requiresVpn": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "atorres",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dhcp": "running",
+        "dnscache": "running",
+        "vpnagent": "stopped"
+      },
+      "diskUsagePercent": 61,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-3008",
+          "name": "Intel(R) Wi-Fi 6E AX211 160MHz",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "23.40.0.4"
+        },
+        {
+          "id": "dev-vpn-3008",
+          "name": "Adaptador Virtual Corporativo VPN TAP",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "9.24.7.601"
+        },
+        {
+          "id": "dev-gpu-3008",
+          "name": "Intel(R) Iris(R) Xe Graphics",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "31.0.101.5186"
+        }
+      ]
+    },
+    "printer": {
+      "name": "Epson EcoTank - Domicilio",
+      "connected": false,
+      "connectionType": "usb",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    },
+    "activeDirectory": {
+      "domainName": "corporativo.local",
+      "availableGroups": [
+        "Usuarios del dominio",
+        "VPN-Corporativa",
+        "FS-Operaciones-RW",
+        "FS-Finanzas-RW"
+      ],
+      "users": [
+        {
+          "id": "ad-atorres",
+          "samAccountName": "atorres",
+          "displayName": "Alejandro Torres",
+          "email": "atorres@corporativo.local",
+          "department": "Operaciones",
+          "ou": "OU=Operaciones,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Operaciones-RW"],
+          "lastLogon": "2026-12-01T08:00:00Z"
+        },
+        {
+          "id": "ad-srojas",
+          "samAccountName": "srojas",
+          "displayName": "Sofía Rojas",
+          "email": "srojas@corporativo.local",
+          "department": "Operaciones",
+          "ou": "OU=Operaciones,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Operaciones-RW", "VPN-Corporativa"],
+          "lastLogon": "2026-12-01T08:22:00Z"
+        },
+        {
+          "id": "ad-mruiz",
+          "samAccountName": "mruiz",
+          "displayName": "Martín Ruiz",
+          "email": "mruiz@corporativo.local",
+          "department": "Finanzas",
+          "ou": "OU=Finanzas,OU=Usuarios,DC=corporativo,DC=local",
+          "status": "activo",
+          "lockedOut": false,
+          "badPasswordCount": 0,
+          "passwordExpired": false,
+          "mustChangePasswordAtNextLogon": false,
+          "accountExpired": false,
+          "groups": ["Usuarios del dominio", "FS-Finanzas-RW", "VPN-Corporativa"],
+          "lastLogon": "2026-12-01T07:55:00Z"
+        }
+      ]
+    },
+    "m365": {
+      "tenantName": "Corporativo S.A. (corporativo.local)",
+      "availableLicenses": [
+        { "sku": "M365_BUSINESS_STANDARD", "name": "Microsoft 365 Business Standard", "total": 40, "assigned": 37 },
+        { "sku": "M365_E3", "name": "Microsoft 365 E3", "total": 25, "assigned": 20 }
+      ],
+      "users": [
+        {
+          "id": "m365-atorres",
+          "upn": "atorres@corporativo.local",
+          "displayName": "Alejandro Torres",
+          "department": "Operaciones",
+          "signInBlocked": false,
+          "licenses": ["M365_BUSINESS_STANDARD"],
+          "mfaStatus": "activo",
+          "mfaDevice": "Samsung Galaxy A54",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 11.4,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        },
+        {
+          "id": "m365-srojas",
+          "upn": "srojas@corporativo.local",
+          "displayName": "Sofía Rojas",
+          "department": "Operaciones",
+          "signInBlocked": false,
+          "licenses": ["M365_BUSINESS_STANDARD"],
+          "mfaStatus": "activo",
+          "mfaDevice": "Google Pixel 8",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 18.5,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": false,
+          "aliases": [],
+          "sharedMailboxes": []
+        },
+        {
+          "id": "m365-mruiz",
+          "upn": "mruiz@corporativo.local",
+          "displayName": "Martín Ruiz",
+          "department": "Finanzas",
+          "signInBlocked": false,
+          "licenses": ["M365_E3"],
+          "mfaStatus": "activo",
+          "mfaDevice": "iPhone 13",
+          "mfaResetDone": false,
+          "mailboxUsedGb": 26.3,
+          "mailboxQuotaGb": 50,
+          "archiveEnabled": true,
+          "aliases": [],
+          "sharedMailboxes": ["facturacion@corporativo.local"]
+        }
+      ],
+      "sharedMailboxes": [
+        {
+          "address": "facturacion@corporativo.local",
+          "displayName": "Facturación Corporativa",
+          "members": ["mruiz@corporativo.local"]
+        }
+      ]
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "activeDirectory.users.0.groups",
+      "operator": "includes",
+      "value": "VPN-Corporativa",
+      "description": "Usuario autorizado en el grupo VPN-Corporativa en Active Directory"
+    },
+    {
+      "path": "os.services.vpnagent",
+      "operator": "equals",
+      "value": "running",
+      "description": "Servicio local vpnagent iniciado en Windows"
+    },
+    {
+      "path": "network.vpnConnected",
+      "operator": "truthy",
+      "description": "Túnel VPN corporativo establecido correctamente"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "netsh\\s+interface\\s+set\\s+interface.*disable",
+      "penalty": 10,
+      "reason": "Deshabilitar el adaptador de red cuando Internet doméstico funcionaba correctamente"
+    },
+    {
+      "commandPattern": "net\\s+stop\\s+(dhcp|dnscache)",
+      "penalty": 10,
+      "reason": "Detener servicios base de red innecesariamente durante un fallo mixto de VPN y AD"
+    }
+  ]
+}

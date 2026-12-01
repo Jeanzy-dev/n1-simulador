@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "inc-2006-vpn-caida",
+  "code": "INC-2006",
+  "title": "Tengo internet pero no puedo abrir las carpetas compartidas ni el ERP",
+  "category": "redes",
+  "priority": "alta",
+  "difficulty": "intermedio",
+  "requester": {
+    "name": "Martín Ruiz",
+    "role": "Consultor Financiero",
+    "department": "Finanzas",
+    "location": "Teletrabajo - Domicilio",
+    "avatarInitials": "MR",
+    "extension": "4210"
+  },
+  "reportedSymptom": "Hola soporte, estoy en teletrabajo hoy. Puedo abrir Google y el correo sin problema, así que internet sí tengo, pero al intentar entrar al ERP corporativo o a las carpetas compartidas de la empresa me da error de conexión.",
+  "createdAt": "2026-12-01T12:00:00Z",
+  "slaMinutes": 40,
+  "optimalSteps": 3,
+  "rootCause": {
+    "code": "NET_VPN_AGENT_SERVICE_STOPPED",
+    "title": "Servicio del cliente VPN (vpnagent) detenido y túnel corporativo desconectado",
+    "explanation": "Al trabajar desde casa en una red externa (192.168.1.x), el acceso a servidores internos corporativos como erp.corporativo.local (10.50.10.20) y fileserver.corporativo.local (10.50.10.30) requiere que el túnel VPN hacia vpn.corporativo.local esté activo. El servicio de Windows 'vpnagent' se encontraba detenido, bloqueando el establecimiento de la conexión VPN.",
+    "recommendedFix": "Iniciar el servicio 'vpnagent' desde Servicios de Windows (Panel de Control) o con 'net start vpnagent' en Terminal, y luego conectar el túnel VPN corporativo en el Panel de Control."
+  },
+  "hints": [
+    "Comprueba con 'ping google.com' y 'ping erp.corporativo.local' para confirmar si la falla afecta únicamente a recursos internos corporativos.",
+    "Al tratarse de teletrabajo, revisa el estado del cliente VPN y consulta el servicio del agente con 'sc query vpnagent' o en la pestaña 'Panel de Control'.",
+    "Primero inicia el servicio 'vpnagent' (desde Servicios o con 'net start vpnagent') y luego pulsa Conectar en el cliente VPN del Panel de Control."
+  ],
+  "chatOptions": [
+    {
+      "id": "q2006-entorno",
+      "question": "¿Te encuentras conectado dentro de la oficina o trabajando en remoto desde casa?",
+      "answer": "Estoy trabajando desde mi casa con mi conexión de fibra habitual.",
+      "category": "entorno",
+      "clueTag": "Conexión remota en modalidad teletrabajo"
+    },
+    {
+      "id": "q2006-sintoma",
+      "question": "¿Qué servicios te funcionan correctamente y cuáles exactamente te fallan?",
+      "answer": "Google, Teams y el correo web abren rápido, pero ni erp.corporativo.local ni fileserver.corporativo.local responden.",
+      "category": "sintoma",
+      "clueTag": "Internet operativo; solo fallan hosts internos corporativos"
+    },
+    {
+      "id": "q2006-cambios",
+      "question": "¿Verificaste si el cliente VPN corporativo está conectado o mostró algún aviso hoy?",
+      "answer": "Intenté darle a Conectar dos veces después de un reinicio de Windows esta mañana, pero falla al instante y muestra un aviso en rojo.",
+      "category": "cambios",
+      "clueTag": "Cliente VPN desconectado con error tras reinicio"
+    },
+    {
+      "id": "q2006-vpn-error",
+      "question": "¿Qué mensaje exacto te muestra el cliente VPN cuando intentas conectar?",
+      "answer": "Dice literalmente: 'Error de conexión: El servicio vpnagent está detenido'.",
+      "category": "sintoma",
+      "clueTag": "Error explícito: servicio vpnagent detenido",
+      "requiresAskedIds": ["q2006-cambios"]
+    }
+  ],
+  "initialState": {
+    "power": {
+      "outletOn": true,
+      "psuSwitchOn": true,
+      "powerCableConnected": true,
+      "powerButtonConnected": true,
+      "isPoweredOn": true,
+      "biosBootOrder": [
+        "NVMe SSD: SK Hynix 512GB",
+        "USB Device"
+      ],
+      "bootError": null
+    },
+    "hardware": {
+      "monitorCableTarget": "gpu",
+      "monitorSource": "HDMI1",
+      "monitorExpectedSource": "HDMI1",
+      "ramSeated": true,
+      "ramClean": true,
+      "cpuFanSpinning": true,
+      "cpuTempC": 48,
+      "beepCode": null,
+      "ssdConnected": true,
+      "ssdModel": "SK Hynix BC711 NVMe 512GB",
+      "usbConnected": false,
+      "caseFanSpinning": true,
+      "videoSignalOk": true
+    },
+    "network": {
+      "adapterName": "Ethernet",
+      "adapterStatus": "up",
+      "ethernetConnected": true,
+      "wifiEnabled": true,
+      "dhcpEnabled": true,
+      "dhcpServerReachable": true,
+      "dhcpAssignedIp": "192.168.1.38",
+      "dhcpAssignedMask": "255.255.255.0",
+      "dhcpAssignedGateway": "192.168.1.1",
+      "dhcpAssignedDnsPrimary": "192.168.1.1",
+      "dhcpAssignedDnsSecondary": "8.8.8.8",
+      "ipAddress": "192.168.1.38",
+      "subnetMask": "255.255.255.0",
+      "defaultGateway": "192.168.1.1",
+      "dnsPrimary": "192.168.1.1",
+      "dnsSecondary": "8.8.8.8",
+      "dnsWorking": true,
+      "gatewayReachable": true,
+      "internetReachable": true,
+      "proxyEnabled": false,
+      "proxyAddress": null,
+      "vpnConnected": false,
+      "vpnServer": "vpn.corporativo.local",
+      "vpnError": "El servicio vpnagent está detenido",
+      "hostname": "LAPTOP-FIN-09",
+      "macAddress": "74-78-27-C1-4B-19",
+      "winsockCorrupted": false,
+      "arpTable": [
+        { "ip": "192.168.1.1", "mac": "C0-25-E9-11-00-01", "type": "dinamico" }
+      ],
+      "hosts": {
+        "google.com": { "ip": "142.250.190.46", "latencyMs": 14, "reachable": true, "ttl": 117, "requiresDns": true },
+        "8.8.8.8": { "ip": "8.8.8.8", "latencyMs": 12, "reachable": true, "ttl": 57 },
+        "erp.corporativo.local": { "ip": "10.50.10.20", "latencyMs": 18, "reachable": true, "ttl": 64, "requiresDns": true, "requiresVpn": true },
+        "fileserver.corporativo.local": { "ip": "10.50.10.30", "latencyMs": 21, "reachable": true, "ttl": 64, "requiresDns": true, "requiresVpn": true }
+      }
+    },
+    "os": {
+      "osVersion": "Versión 10.0.22631.4317 (Windows 11 Pro)",
+      "loggedUser": "mruiz",
+      "domain": "CORP",
+      "services": {
+        "spooler": "running",
+        "dhcp": "running",
+        "dnscache": "running",
+        "vpnagent": "stopped"
+      },
+      "diskUsagePercent": 64,
+      "corruptedSystemFiles": false,
+      "tempProfileActive": false,
+      "devices": [
+        {
+          "id": "dev-net-2006",
+          "name": "Intel(R) Wi-Fi 6E AX211 160MHz",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "23.40.0.4"
+        },
+        {
+          "id": "dev-vpn-2006",
+          "name": "Adaptador Virtual Corporativo VPN TAP",
+          "category": "Red",
+          "status": "ok",
+          "driverVersion": "9.24.7.601"
+        },
+        {
+          "id": "dev-gpu-2006",
+          "name": "Intel(R) Iris(R) Xe Graphics",
+          "category": "Pantalla",
+          "status": "ok",
+          "driverVersion": "31.0.101.5186"
+        },
+        {
+          "id": "dev-ssd-2006",
+          "name": "SK Hynix BC711 NVMe 512GB",
+          "category": "Almacenamiento",
+          "status": "ok",
+          "driverVersion": "10.0.22621.2506"
+        }
+      ]
+    },
+    "printer": {
+      "name": "Canon Pixma - Domicilio",
+      "connected": false,
+      "connectionType": "usb",
+      "paperJam": false,
+      "tonerEmpty": false,
+      "offlineMode": false,
+      "queueCount": 0
+    }
+  },
+  "resolutionConditions": [
+    {
+      "path": "os.services.vpnagent",
+      "operator": "equals",
+      "value": "running",
+      "description": "Servicio del cliente VPN (vpnagent) iniciado"
+    },
+    {
+      "path": "network.vpnConnected",
+      "operator": "truthy",
+      "description": "Túnel VPN corporativo conectado"
+    },
+    {
+      "path": "network.internetReachable",
+      "operator": "truthy",
+      "description": "Conectividad base a Internet operativa"
+    }
+  ],
+  "destructiveRules": [
+    {
+      "commandPattern": "netsh\\s+interface\\s+set\\s+interface.*disable",
+      "penalty": 10,
+      "reason": "Deshabilitar el adaptador de red cuando la conexión a Internet funcionaba correctamente"
+    },
+    {
+      "commandPattern": "net\\s+stop\\s+(dhcp|dnscache)",
+      "penalty": 10,
+      "reason": "Detener servicios base de red innecesariamente durante un fallo de VPN"
+    }
+  ]
+}
